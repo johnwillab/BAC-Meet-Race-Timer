@@ -1,157 +1,178 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f1720"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f1720">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Holiday Invite Race Clock</title>
 <style>
-html{color-scheme:dark}:root{--bg:#0f1720;--card:#18232f;--line:#2a3846;--txt:#e8eef4;--dim:#8fa2b4;--acc:#3fb8f0;--go:#41d17a;--warn:#f5b941}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:16px;max-width:560px;margin:auto}
-h1{font-size:18px;margin:0 0 12px;color:var(--dim);font-weight:600;letter-spacing:.02em}
+html{color-scheme:dark}
+:root{--bg:#0f1720;--card:#18232f;--line:#2a3846;--txt:#e8eef4;--dim:#8fa2b4;--acc:#3fb8f0;--go:#41d17a;--warn:#f5b941;--ben:#c49bff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:16px;max-width:560px;margin:auto}
+h1{font-size:18px;margin:0 0 12px;color:var(--dim);font-weight:600}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.row{display:flex;gap:8px;align-items:center}
+.row{display:flex;gap:8px;align-items:flex-end}
 label{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:4px}
 select{width:100%;font-size:17px;padding:10px;border-radius:10px;background:#0c131b;color:var(--txt);border:1px solid var(--line)}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
 .seg button{flex:1;padding:10px;background:transparent;color:var(--dim);border:0;font-size:16px;font-weight:600}
 .seg button.on{background:var(--acc);color:#04121c}
-.step{display:flex;gap:8px;margin-top:10px}
-.step button{flex:1;padding:14px;font-size:18px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:#0c131b;color:var(--txt)}
-.step button.big{flex:2;background:var(--acc);color:#04121c;border:0}
-.syncb{width:100%;margin-top:10px;padding:16px;font-size:19px;font-weight:800;border:0;border-radius:12px;background:var(--go);color:#03160a}
-.testb{width:100%;margin-top:8px;padding:12px;font-size:16px;font-weight:700;border-radius:12px;border:1px solid var(--line);background:#0c131b;color:var(--txt)}
-.alert{border-radius:14px;padding:14px;margin-bottom:12px;font-weight:700;font-size:18px}
-.alert.race{background:var(--warn);color:#1d1400}.alert.resync{background:#22384c;color:var(--txt);border:1px solid var(--acc)}
-.alert button{margin-top:8px;padding:8px 14px;border-radius:8px;border:0;font-weight:700;font-size:15px}
-.big-num{font-size:64px;font-weight:800;line-height:1;margin:6px 0}
-.big-num small{font-size:22px;font-weight:600;color:var(--dim);margin-left:4px}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns button,.small{flex:1;padding:13px;font-size:17px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:#0c131b;color:var(--txt)}
+.small{flex:none;padding:6px 12px;font-size:14px;color:var(--dim)}
+.sync{width:100%;margin-top:10px;padding:16px;font-size:19px;font-weight:800;border:0;border-radius:12px;background:var(--go);color:#03160a}
+.preview{margin-top:10px;padding:10px;border-radius:10px;background:#0c131b;font-size:15px}
+.big{font-size:60px;font-weight:800;line-height:1;margin:6px 0}
+.big small{font-size:22px;color:var(--dim);margin-left:4px}
 .sub{color:var(--dim);font-size:14px}
 .now{color:var(--go)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 td{padding:7px 4px;border-top:1px solid var(--line)}tr:first-child td{border-top:0}
 td.r{text-align:right;white-space:nowrap}
-.done td{color:#56687a;text-decoration:line-through}
-.next td{color:var(--go);font-weight:700}
+.done td{color:#56687a;text-decoration:line-through}.next td{color:var(--go);font-weight:700}
 .tag{font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:0 4px;margin-left:4px}
+.alert{border-radius:14px;padding:14px;margin-bottom:12px;font-weight:700;font-size:17px}
+.alert.race{background:var(--warn);color:#1d1400}.alert.info{background:#22384c;border:1px solid var(--acc)}
+.alert button{margin-top:8px;padding:8px 14px;border-radius:8px;border:0;font-weight:700;font-size:15px}
+svg text{fill:var(--dim);font-size:11px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
 .note{font-size:12px;color:var(--dim)}
 </style></head><body>
 <h1>BAC HOLIDAY INVITE · RACE CLOCK</h1>
+<div id="alert" class="alert" hidden></div>
 <div class="card">
   <div class="seg" id="days"><button data-d="sat">Saturday</button><button data-d="sun">Sunday</button></div>
   <div class="row">
-    <div style="flex:2"><label>Event in the water</label><select id="ev"></select></div>
+    <div style="flex:2"><label>Event</label><select id="ev"></select></div>
     <div style="flex:1"><label>Heat</label><select id="ht"></select></div>
   </div>
-  <div class="step"><button id="prev">− Heat</button><button id="next">Heat +</button></div>
-  <button id="sync" class="syncb">Buzzer — sync to this heat</button>
-  <button id="test" class="testb">Test notification</button>
-  <div id="live" class="sub" style="margin-top:8px"></div>
-  <div class="sub" style="margin-top:4px"><span id="pace"></span> <button id="rpace" style="margin-left:6px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#0c131b;color:var(--dim);font-size:13px">Reset pace</button></div>
+  <div class="btns"><button id="prev">− Heat</button><button id="cur">Now</button><button id="next">Heat +</button></div>
+  <div id="preview" class="preview"></div>
+  <button id="sync" class="sync">Buzzer — this heat just started</button>
+  <div class="btns"><button id="undo" class="small">Undo last buzzer</button><button id="test" class="small">Test notification</button></div>
+  <div id="pace" class="sub" style="margin-top:8px"></div>
 </div>
-<div id="alert" class="alert" hidden></div>
-<div class="card">
-  <label>Jackson · next race</label>
-  <div id="jbig"></div>
-  <div id="jsub" class="sub"></div>
-</div>
-<div class="card">
-  <label>Bennett · next race</label>
-  <div id="bbig" style="font-size:28px;font-weight:800;margin:4px 0"></div>
-  <div id="bsub" class="sub"></div>
+<div class="card"><label>Jackson · next race</label><div id="jbig"></div><div id="jsub" class="sub"></div></div>
+<div class="card"><label>Bennett · next race</label><div id="bbig" style="font-size:28px;font-weight:800;margin:4px 0"></div><div id="bsub" class="sub"></div></div>
+<div class="card"><label>Meet timing</label>
+  <svg id="chart" width="100%" height="260"></svg>
+  <div class="sub">Across: progress through the session. Up: clock time.</div>
+  <div class="legend"><span><i style="background:var(--acc)"></i>Current prediction</span><span><i style="background:#5b6b7a"></i>Seed times only</span><span><i style="background:var(--go);height:8px;width:8px;border-radius:50%"></i>Buzzer taps</span><span><i style="background:var(--warn)"></i>Jackson</span><span><i style="background:var(--ben)"></i>Bennett</span></div>
+  <div class="sub" style="margin-top:6px">Dots above the gray line: the meet is running slower than the seed times. Below: faster.</div>
 </div>
 <div class="card"><label>Jackson · all races</label><table id="jt"></table></div>
 <div class="card"><label>Bennett · all races</label><table id="bt"></table></div>
-<p class="note">Version 3 · Hit the green button when the start buzzer goes for the heat shown; the clock then runs on its own from that moment. Notifications fire while Chrome is still running; leave this tab open in the background. Add it to your home screen for best results. You get one at about 10 min before each of Jackson's races, and a re-sync nudge after 20 min without a sync. Estimate = slowest seed in each heat + 25 s between heats (+15 s for backstroke) + 5 min breaks from the session report. NT heats use the slowest seed in that event. The heat you pick is treated as just starting. Saturday heats come from the printed program; Sunday heats are projected from the psych sheet (marked est) and can shift with scratches.</p>
+<p class="note">Version 4 · Predictions only change when you tap the buzzer button. Heat − / + and the pickers just preview when a heat should start. Each tap is kept, and the pace is learned from all taps that day (newer taps count more). Estimates use the slowest seed in each heat + 25 s between heats (+15 s backstroke) + the 5 min breaks. NT heats use the slowest seed in the event. Sunday heats are projected from the psych sheet (marked est). Notifications fire while Chrome is still running; leave the tab open or add it to your home screen.</p>
 <script>
+{
 const D={"sat": [{"num": 3, "name": "100 IM", "heats": [147.7, 147.7, 147.7, 147.7, 147.7, 137.2, 131.8, 126.9, 120.0, 117.0, 108.8, 100.0], "breakBefore": 0, "start": "9:30 AM"}, {"num": 4, "name": "200 Free", "heats": [262.1, 262.1, 250.4, 224.8, 206.9, 192.0, 183.4, 167.3, 151.3], "breakBefore": 0, "start": "9:54 AM"}, {"num": 5, "name": "10&U 25 Free", "heats": [62.2, 62.2, 56.7, 53.8, 51.1, 48.2, 45.8], "breakBefore": 300, "start": "10:30 AM"}, {"num": 6, "name": "100 Breast", "heats": [178.9, 178.9, 178.9, 178.9, 151.5, 143.5, 135.5, 129.1, 120.5, 112.3, 101.3], "breakBefore": 300, "start": "10:41 AM"}, {"num": 7, "name": "50 Fly", "heats": [96.5, 96.5, 89.7, 82.7, 79.8, 75.1, 71.0, 67.8, 64.6, 62.2, 59.9, 58.2, 55.9], "breakBefore": 0, "start": "11:05 AM"}, {"num": 8, "name": "11&O 200 Back", "heats": [234.3, 234.3, 179.1], "breakBefore": 0, "start": "11:20 AM"}, {"num": 9, "name": "50 Free", "heats": [100.2, 100.2, 100.2, 100.2, 90.7, 85.7, 77.4, 73.2, 71.1, 68.3, 66.2, 65.0, 63.9, 63.0, 62.2, 60.9, 59.5, 58.0, 56.6, 55.6, 54.6, 53.4, 51.9], "breakBefore": 0, "start": "11:31 AM"}, {"num": 10, "name": "11&O 200 Fly", "heats": [200.3, 184.2], "breakBefore": 0, "start": "11:57 AM"}, {"num": 11, "name": "10&U 25 Fly", "heats": [69.7, 69.7, 69.7, 69.7, 59.0, 51.0], "breakBefore": 300, "start": "12:08 PM"}, {"num": 12, "name": "200 Free Relay", "heats": [283.4, 198.8, 169.7, 143.5], "breakBefore": 300, "start": "12:19 PM"}], "sun": [{"num": 13, "name": "11&O 200 Breast", "heats": [280.2, 243.3, 205.7, 182.1], "breakBefore": 0, "start": "9:30 AM"}, {"num": 14, "name": "50 Back", "heats": [116.7, 116.7, 116.7, 106.6, 94.7, 91.7, 88.2, 86.2, 82.8, 80.8, 77.0, 73.7], "breakBefore": 0, "start": "9:46 AM"}, {"num": 15, "name": "100 Free", "heats": [173.0, 173.0, 145.4, 139.0, 127.8, 119.9, 117.0, 113.7, 110.4, 106.0, 100.2, 97.0, 93.9, 90.7, 88.6, 84.8, 83.1, 78.3], "breakBefore": 0, "start": "10:03 AM"}, {"num": 16, "name": "10&U 25 Back", "heats": [75.3, 75.3, 72.0, 68.4, 65.3], "breakBefore": 300, "start": "10:42 AM"}, {"num": 17, "name": "200 IM", "heats": [255.6, 255.6, 255.6, 217.0, 191.2], "breakBefore": 300, "start": "10:52 AM"}, {"num": 18, "name": "100 Fly", "heats": [144.2, 144.2, 123.4, 105.0, 96.6, 88.5], "breakBefore": 0, "start": "11:10 AM"}, {"num": 19, "name": "50 Breast", "heats": [94.8, 94.8, 94.8, 93.6, 83.4, 81.7, 80.0, 78.3, 73.5, 70.5, 65.0, 62.6], "breakBefore": 0, "start": "11:21 AM"}, {"num": 20, "name": "100 Back", "heats": [196.7, 196.7, 163.5, 156.6, 149.0, 145.4, 135.1, 127.0, 123.5, 111.2, 104.2], "breakBefore": 0, "start": "11:37 AM"}, {"num": 21, "name": "10&U 25 Breast", "heats": [60.7, 60.7, 60.7, 60.7, 58.5], "breakBefore": 300, "start": "12:08 PM"}, {"num": 22, "name": "500 Free", "heats": [543.3, 515.7, 473.6, 416.6, 379.6], "breakBefore": 300, "start": "12:17 PM"}], "races": {"jackson": [{"day": "sat", "ev": 4, "heat": 8, "lane": 2}, {"day": "sat", "ev": 7, "heat": 10, "lane": 3}, {"day": "sat", "ev": 9, "heat": 21, "lane": 1}, {"day": "sat", "ev": 12, "heat": 4, "lane": 1, "note": "BAC E, 3rd leg"}, {"day": "sun", "ev": 15, "heat": 15, "est": true}, {"day": "sun", "ev": 18, "heat": 4, "est": true}, {"day": "sun", "ev": 22, "heat": 4, "est": true}], "bennett": [{"day": "sat", "ev": 4, "heat": 3, "lane": 1}, {"day": "sat", "ev": 7, "heat": 6, "lane": 5}, {"day": "sat", "ev": 9, "heat": 14, "lane": 5}, {"day": "sat", "ev": 12, "heat": 3, "lane": 6, "note": "BAC J, 2nd leg"}, {"day": "sun", "ev": 15, "heat": 6, "est": true}, {"day": "sun", "ev": 19, "heat": 6, "est": true}, {"day": "sun", "ev": 20, "heat": 6, "est": true}]}};
 const $=id=>document.getElementById(id);
-let st={day:'sat',ev:null,ht:1,sync:null,fired:{},nudged:0,cal:{a:0,h:0,n:0}};
-try{const s=JSON.parse(localStorage.getItem('raceclock'));if(s&&D[s.day])st=Object.assign(st,s)}catch(e){}
-if(!st.cal)st.cal={a:0,h:0,n:0};if(!st.last&&st.sync)st.last=st.sync;
-// build timelines: offset in seconds from session start for each heat start
-// R = raw seed-based offsets (heat time and break time kept separately); T = offsets scaled by the learned pace
-const R={},T={};
-for(const d of ['sat','sun']){let h=0,b=0;R[d]={};for(const e of D[d]){b+=e.breakBefore;R[d][e.num]=[];e.heats.forEach(x=>{R[d][e.num].push({h,b});h+=x})}}
-function pace(){const c=st.cal;if(!c||c.n<1||c.h<60)return 1;return Math.min(1.6,Math.max(0.6,c.a/c.h))}
-function buildT(){const f=pace();for(const d in R){T[d]={};for(const n in R[d])T[d][n]=R[d][n].map(o=>o.h*f+o.b)}}
-buildT();
-function learn(prev,cur){ // compare real time between two syncs with the seed estimate
- if(!prev||prev.day!==cur.day)return;
- const A=R[cur.day][prev.ev][prev.ht-1],B=R[cur.day][cur.ev][cur.ht-1];
- const heat=B.h-A.h,brk=B.b-A.b,real=(cur.t-prev.t)/1000-brk;
- if(heat<90||real<=0)return; // too short to learn from
- const r=real/heat;if(r<0.5||r>2)return; // ignore obvious mis-taps
- const c=st.cal;c.a=c.a*0.6+real;c.h=c.h*0.6+heat;c.n++; // newer syncs count more
- buildT()}
-const evObj=(d,n)=>D[d].find(e=>e.num==n);
+let st={day:'sat',ev:3,ht:1,log:[],fired:{},nudged:0,touched:0};
+try{const s=JSON.parse(localStorage.getItem('raceclock'));if(s&&D[s.day]){st.day=s.day;if(s.ev)st.ev=s.ev;if(s.ht)st.ht=s.ht;if(s.fired)st.fired=s.fired;if(s.nudged)st.nudged=s.nudged;
+ if(Array.isArray(s.log))st.log=s.log;else for(const x of [s.last,s.sync])if(x&&x.t&&!st.log.some(y=>y.t===x.t))st.log.push({day:x.day,ev:x.ev,ht:x.ht,t:x.t});
+ st.log.sort((a,b)=>a.t-b.t)}}catch(e){}
 function save(){try{localStorage.setItem('raceclock',JSON.stringify(st))}catch(e){}}
+// raw seed offsets: heat seconds (h) and break seconds (b) from session start
+const R={};
+for(const d of ['sat','sun']){let h=0,b=0;R[d]={};for(const e of D[d]){b+=e.breakBefore;R[d][e.num]=[];e.heats.forEach(x=>{R[d][e.num].push({h,b,dur:x});h+=x})}}
+const evObj=(d,n)=>D[d].find(e=>e.num==n);
+const raw=(d,ev,ht)=>R[d][ev][ht-1];
+const taps=d=>st.log.filter(x=>x.day===d);
+function pace(d){let a=0,h=0,n=0;const L=taps(d);
+ for(let i=1;i<L.length;i++){const A=raw(d,L[i-1].ev,L[i-1].ht),B=raw(d,L[i].ev,L[i].ht);
+  const heat=B.h-A.h,real=(L[i].t-L[i-1].t)/1000-(B.b-A.b);
+  if(heat<90||real<=0)continue;const r=real/heat;if(r<0.5||r>2)continue;
+  a=a*0.6+real;h=h*0.6+heat;n++}
+ return {f:n&&h>=60?Math.min(1.6,Math.max(0.6,a/h)):1,n}}
+function predict(d,ev,ht){ // ms timestamp when that heat should start, or null
+ const L=taps(d);if(!L.length)return null;const k=L[L.length-1],f=pace(d).f,A=raw(d,k.ev,k.ht),B=raw(d,ev,ht);
+ return k.t+((B.h-A.h)*f+(B.b-A.b))*1000}
+function seedOnly(d,ev,ht){const L=taps(d);if(!L.length)return null;const k=L[0],A=raw(d,k.ev,k.ht),B=raw(d,ev,ht);return k.t+((B.h-A.h)+(B.b-A.b))*1000}
+function liveHeat(d){const now=Date.now();let best=null;for(const e of D[d])e.heats.forEach((_,i)=>{const p=predict(d,e.num,i+1);if(p!==null&&p<=now+500)best=[e.num,i+1]});return best}
+const fmt=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const mins=s=>Math.round(s/60000);
+const label=r=>`#${r.ev} ${evObj(r.day,r.ev).name}`;
+const detail=r=>`Heat ${r.heat}${r.lane?' · Lane '+r.lane:''}${r.note?' · '+r.note:''}`;
+function raceState(r){ // {ms until start} or flags
+ const p=predict(r.day,r.ev,r.heat);if(p===null)return {none:true};
+ const dur=raw(r.day,r.ev,r.heat).dur*pace(r.day).f*1000,now=Date.now();
+ if(now>p+dur)return {done:true};if(now>=p)return {inWater:true,p};return {ms:p-now,p}}
+function nextRace(list){for(const r of list){const s=raceState(r);if(s.inWater||s.ms!==undefined)return [r,s]}return null}
+// pickers
 function fillEv(){const s=$('ev');s.innerHTML='';for(const e of D[st.day]){const o=document.createElement('option');o.value=e.num;o.textContent=`#${e.num} ${e.name} (${e.start})`;s.appendChild(o)}
  if(!evObj(st.day,st.ev))st.ev=D[st.day][0].num;s.value=st.ev;fillHt()}
 function fillHt(){const s=$('ht');s.innerHTML='';const e=evObj(st.day,st.ev);e.heats.forEach((_,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=`${i+1} of ${e.heats.length}`;s.appendChild(o)});
  if(st.ht>e.heats.length)st.ht=1;s.value=st.ht}
-function step(k){const L=D[st.day];let i=L.findIndex(e=>e.num==st.ev);let h=st.ht+k;
- if(h<1){if(i>0){i--;h=L[i].heats.length}else h=1}
- else if(h>L[i].heats.length){if(i<L.length-1){i++;h=1}else h=L[i].heats.length}
- st.ev=L[i].num;st.ht=h;fillEv();render()}
-function mins(s){return Math.round(s/60)}
-function clock(s){const t=new Date(Date.now()+s*1000);return t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
-function nowPos(){ // seconds into the session timeline right now
- if(st.sync&&st.sync.day===st.day){return T[st.day][st.sync.ev][st.sync.ht-1]+(Date.now()-st.sync.t)/1000}
- return T[st.day][st.ev][st.ht-1]}
-function status(r){
- if(r.day!==st.day)return r.day==='sun'&&st.day==='sat'?Infinity:-Infinity;
- const tgt=T[r.day][r.ev][r.heat-1],p=nowPos();
- if(tgt<p){const e=evObj(r.day,r.ev);return p<tgt+e.heats[r.heat-1]?0:-1}
- return tgt-p}
-function liveHeat(){const p=nowPos();let best=null;for(const e of D[st.day])e.heats.forEach((_,i)=>{if(T[st.day][e.num][i]<=p+0.5)best=[e.num,i+1]});return best}
-function label(r){const e=evObj(r.day,r.ev);return `#${r.ev} ${e.name}`}
-function detail(r){return `Heat ${r.heat}${r.lane?' · Lane '+r.lane:''}${r.note?' · '+r.note:''}`}
-function table(id,list){const t=$(id);t.innerHTML='';let nextDone=false;
- for(const r of list){const s=status(r);const tr=document.createElement('tr');let right;
-  if(s===-Infinity||s<0){tr.className='done';right='done'}
-  else if(s===Infinity){right='Sun '+evObj('sun',r.ev).start}
-  else{right=s===0?'NOW':mins(s)+' min · '+clock(s);if(!nextDone){tr.className='next';nextDone=true}}
-  tr.innerHTML=`<td>${r.day==='sat'?'Sat':'Sun'} ${label(r)}${r.est?'<span class="tag">est</span>':''}<br><span class="sub">${detail(r)}</span></td><td class="r">${right}</td>`;t.appendChild(tr)}}
-function nextOf(list){return list.map(r=>[r,status(r)]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1])[0]}
-function showPace(){const f=pace(),c=st.cal;$('pace').textContent=c.n<1?'Pace: seed estimate (learns after 2 syncs a few heats apart)':`Pace: heats taking ${Math.round(f*100)}% of seed estimate · learned from ${c.n} sync${c.n>1?'s':''}`}
-function render(){showPace();
- if(st.sync&&st.sync.day===st.day){const lh=liveHeat();if(lh&&(lh[0]!=st.ev||lh[1]!=st.ht)){st.ev=lh[0];st.ht=lh[1];fillEv()}
-  const ago=Math.round((Date.now()-st.sync.t)/60000);$('live').innerHTML=`Synced to #${st.sync.ev} heat ${st.sync.ht} ${ago} min ago · picker follows the estimate`}
- else $('live').textContent='Not synced yet. The picked heat counts as just starting.';
- checkAlerts();
- document.querySelectorAll('#days button').forEach(b=>b.classList.toggle('on',b.dataset.d===st.day));
- const j=nextOf(D.races.jackson);
- if(!j){$('jbig').innerHTML='<div class="big-num">Done</div>';$('jsub').textContent='No races left.'}
- else if(j[1]===Infinity){$('jbig').innerHTML='<div class="big-num">Sun</div>';$('jsub').textContent=label(j[0])+' · '+detail(j[0])}
- else if(j[1]===0){$('jbig').innerHTML='<div class="big-num now">You\'re up</div>';$('jsub').textContent=label(j[0])+' · '+detail(j[0])}
- else{$('jbig').innerHTML=`<div class="big-num">${mins(j[1])}<small>min</small></div>`;$('jsub').innerHTML=`${label(j[0])} · ${detail(j[0])}<br>≈ ${clock(j[1])} · ${countHeats(j[0])}`}
- const b=nextOf(D.races.bennett);
- if(!b){$('bbig').textContent='Done';$('bsub').textContent=''}
- else if(b[1]===Infinity){$('bbig').textContent='Sunday';$('bsub').textContent=label(b[0])+' · '+detail(b[0])}
- else{$('bbig').textContent=b[1]===0?'In the water now':`${mins(b[1])} min · ≈ ${clock(b[1])}`;$('bsub').textContent=label(b[0])+' · '+detail(b[0])}
- table('jt',D.races.jackson);table('bt',D.races.bennett);save()}
-function countHeats(r){let n=0,go=false;for(const e of D[st.day]){e.heats.forEach((_,i)=>{if(e.num==st.ev&&i+1==st.ht)go=true;if(e.num==r.ev&&i+1==r.heat)go=false;if(go)n++})}return n+' heats away'}
+function step(k){const L=D[st.day];let i=L.findIndex(e=>e.num==st.ev),h=st.ht+k;
+ if(h<1){if(i>0){i--;h=L[i].heats.length}else h=1}else if(h>L[i].heats.length){if(i<L.length-1){i++;h=1}else h=L[i].heats.length}
+ st.ev=L[i].num;st.ht=h;st.touched=Date.now();fillEv();render()}
+function jumpNow(){const lh=liveHeat(st.day);if(lh){st.ev=lh[0];st.ht=lh[1];fillEv()}}
+// alerts + notifications
 let swReg=null;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 function getReg(){if(swReg)return Promise.resolve(swReg);if(!('serviceWorker' in navigator))return Promise.resolve(null);return Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),4000))])}
-async function notify(msg,tag){try{if(!window.Notification||Notification.permission!=='granted')return false;const r=await getReg();if(!r){try{new Notification('Race clock',{body:msg});return true}catch(e){return false}}await r.showNotification('Race clock',{body:msg,tag:tag||'race',renotify:true,vibrate:[300,150,300],requireInteraction:tag==='race'});return true}catch(e){return false}}
 async function askPerm(){try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}return window.Notification?Notification.permission:'unsupported'}
+async function notify(msg,tag){try{if(!window.Notification||Notification.permission!=='granted')return false;const r=await getReg();
+ if(!r){new Notification('Race clock',{body:msg});return true}
+ await r.showNotification('Race clock',{body:msg,tag,renotify:true,requireInteraction:tag==='race'});return true}catch(e){return false}}
 function showAlert(cls,msg){const a=$('alert');a.className='alert '+cls;a.hidden=false;a.innerHTML='';const d=document.createElement('div');d.textContent=msg;const b=document.createElement('button');b.textContent='OK';b.onclick=()=>{a.hidden=true};a.append(d,b)}
 function checkAlerts(){
- const j=nextOf(D.races.jackson);
- if(j&&isFinite(j[1])&&j[1]>0&&j[1]<=630){const key=j[0].day+j[0].ev;if(!st.fired[key]){st.fired[key]=1;const m=`${label(j[0])} in about ${mins(j[1])} min · ${detail(j[0])}`;showAlert('race',m);notify(m,'race')}}
- if(st.sync&&Date.now()-st.sync.t>20*60000&&Date.now()-st.nudged>20*60000&&j&&isFinite(j[1])){st.nudged=Date.now();const m='Re-sync the race clock at the next buzzer';showAlert('resync',m);notify(m,'resync')}}
-$('sync').onclick=()=>{const prev=st.last;st.sync={day:st.day,ev:st.ev,ht:st.ht,t:Date.now()};st.last=st.sync;learn(prev,st.sync);st.nudged=Date.now();$('alert').hidden=true;askPerm();
- try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
- render()};
-$('test').onclick=async()=>{showAlert('resync','Testing…');
- try{const p=await askPerm();let ok=false,err='';
-  if(p==='granted'){try{ok=await notify('Test: notifications are working','test')}catch(e){err=e.message}}
-  const reg=await getReg();
-  const info=`Permission: ${p} · service worker: ${reg?(reg.active?'active':'installing'):'none'} · secure: ${window.isSecureContext} · app mode: ${matchMedia('(display-mode: standalone)').matches}`;
-  showAlert('resync',(ok?'Test notification sent. Check your notification shade.':p==='denied'?'Notifications are blocked. Chrome ⋮ → Settings → Site settings → Notifications → allow this site.':p==='default'?'Chrome did not show the permission prompt. Tap the lock/tune icon left of the address → Permissions → Notifications → Allow, then test again.':'Notification failed.')+' '+info+(err?' · error: '+err:''))}
- catch(e){showAlert('resync','Test error: '+e.message)}};
-$('rpace').onclick=()=>{st.cal={a:0,h:0,n:0};buildT();render()};
-$('days').onclick=e=>{const d=e.target.dataset.d;if(!d)return;st.sync=null;st.day=d;st.ev=D[d][0].num;st.ht=1;fillEv();render()};
-$('ev').onchange=e=>{st.sync=null;st.ev=+e.target.value;st.ht=1;fillHt();render()};
-$('ht').onchange=e=>{st.sync=null;st.ht=+e.target.value;render()};
-$('prev').onclick=()=>{st.sync=null;step(-1)};$('next').onclick=()=>{st.sync=null;step(1)};
-fillEv();render();setInterval(render,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+ const j=nextRace(D.races.jackson.filter(r=>r.day===st.day));
+ if(j&&j[1].ms!==undefined&&j[1].ms<=10.5*60000){const key=j[0].day+j[0].ev;if(!st.fired[key]){st.fired[key]=1;const m=`${label(j[0])} in about ${mins(j[1].ms)} min · ${detail(j[0])}`;showAlert('race',m);notify(m,'race')}}
+ const L=taps(st.day);
+ if(L.length&&j&&Date.now()-L[L.length-1].t>20*60000&&Date.now()-st.nudged>20*60000){st.nudged=Date.now();const m='Tap the buzzer button at the next heat start';showAlert('info',m);notify(m,'resync')}}
+// rendering
+function render(){
+ document.querySelectorAll('#days button').forEach(b=>b.classList.toggle('on',b.dataset.d===st.day));
+ if(Date.now()-st.touched>120000)jumpNow();
+ const L=taps(st.day),pc=pace(st.day);
+ $('pace').textContent=!L.length?'No buzzer taps yet today.':`${L.length} tap${L.length>1?'s':''} today · last at ${fmt(L[L.length-1].t)} · pace: heats taking ${Math.round(pc.f*100)}% of seed time${pc.n?'':' (needs two taps a few heats apart)'}`;
+ const p=predict(st.day,st.ev,st.ht);
+ $('preview').innerHTML=p===null?`Heat ${st.ht} of #${st.ev}: tap the buzzer button at a heat start to begin predictions.`:
+  `#${st.ev} heat ${st.ht} ${p>Date.now()?'should start':'should have started'} at <b>${fmt(p)}</b> (${p>Date.now()?'in '+mins(p-Date.now())+' min':mins(Date.now()-p)+' min ago'})`;
+ const j=nextRace(D.races.jackson.filter(r=>r.day===st.day));
+ if(!L.length){$('jbig').innerHTML='<div class="big" style="font-size:30px">Waiting for first buzzer</div>';$('jsub').textContent=''}
+ else if(!j){$('jbig').innerHTML='<div class="big">Done</div>';$('jsub').textContent='No more races today.'}
+ else if(j[1].inWater){$('jbig').innerHTML='<div class="big now">You\'re up</div>';$('jsub').textContent=label(j[0])+' · '+detail(j[0])}
+ else{$('jbig').innerHTML=`<div class="big">${mins(j[1].ms)}<small>min</small></div>`;$('jsub').innerHTML=`${label(j[0])} · ${detail(j[0])}<br>≈ ${fmt(j[1].p)}`}
+ const b=nextRace(D.races.bennett.filter(r=>r.day===st.day));
+ if(!L.length){$('bbig').textContent='—';$('bsub').textContent=''}
+ else if(!b){$('bbig').textContent='Done';$('bsub').textContent=''}
+ else{$('bbig').textContent=b[1].inWater?'In the water now':`${mins(b[1].ms)} min · ≈ ${fmt(b[1].p)}`;$('bsub').textContent=label(b[0])+' · '+detail(b[0])}
+ table('jt',D.races.jackson);table('bt',D.races.bennett);chart();checkAlerts();save()}
+function table(id,list){const t=$(id);t.innerHTML='';let marked=false;
+ for(const r of list){const s=raceState(r);const tr=document.createElement('tr');let right;
+  if(s.none)right=r.day==='sun'?'Sun '+evObj('sun',r.ev).start:'—';
+  else if(s.done){tr.className='done';right='done'}
+  else{right=s.inWater?'NOW':`${mins(s.ms)} min · ${fmt(s.p)}`;if(!marked){tr.className='next';marked=true}}
+  tr.innerHTML=`<td>${r.day==='sat'?'Sat':'Sun'} ${label(r)}${r.est?'<span class="tag">est</span>':''}<br><span class="sub">${detail(r)}</span></td><td class="r">${right}</td>`;t.appendChild(tr)}}
+function chart(){
+ const svg=$('chart'),W=svg.clientWidth||340,H=260,pl=52,pr=8,pt=10,pb=24,d=st.day,L=taps(d);
+ const pts=[];for(const e of D[d])e.heats.forEach((_,i)=>pts.push({ev:e.num,ht:i+1,x:(R[d][e.num][i].h+R[d][e.num][i].b)/60}));
+ if(!L.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Tap the buzzer button to start the chart</text>`;return}
+ const cur=pts.map(p=>[p.x,predict(d,p.ev,p.ht)]),seed=pts.map(p=>[p.x,seedOnly(d,p.ev,p.ht)]),tap=L.map(k=>[(raw(d,k.ev,k.ht).h+raw(d,k.ev,k.ht).b)/60,k.t]);
+ const ys=[...cur,...seed,...tap].map(p=>p[1]),y0=Math.min(...ys),y1=Math.max(...ys),xmax=pts[pts.length-1].x||1;
+ const X=x=>pl+(W-pl-pr)*x/xmax,Y=t=>H-pb-(H-pt-pb)*(t-y0)/((y1-y0)||1);
+ const line=(a,c,dash)=>`<polyline fill="none" stroke="${c}" stroke-width="2" ${dash?'stroke-dasharray="5 4"':''} points="${a.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;
+ let g='';
+ const step=15*60000;for(let t=Math.ceil(y0/step)*step;t<=y1;t+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#223040"/><text x="${pl-4}" y="${Y(t)+4}" text-anchor="end">${fmt(t)}</text>`;
+ const mark=(list,c,top)=>{for(const r of list.filter(r=>r.day===d)){const x=X((raw(d,r.ev,r.heat).h+raw(d,r.ev,r.heat).b)/60);g+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="${c}" stroke-width="1.5" opacity=".8"/><text x="${x}" y="${top?pt+10:H-8}" text-anchor="middle" style="fill:${c}">#${r.ev}</text>`}};
+ mark(D.races.bennett,'var(--ben)',true);mark(D.races.jackson,'var(--warn)');
+ const now=Date.now();if(now>=y0&&now<=y1)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(now)}" y2="${Y(now)}" stroke="#e8eef4" stroke-dasharray="2 4" opacity=".6"/><text x="${W-pr}" y="${Y(now)-4}" text-anchor="end" style="fill:#e8eef4">now</text>`;
+ g+=line(seed,'#5b6b7a',true)+line(cur,'var(--acc)');
+ for(const p of tap)g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="var(--go)" stroke="#0f1720" stroke-width="1.5"/>`;
+ svg.innerHTML=g}
+// controls
+$('days').onclick=e=>{const d=e.target.dataset.d;if(!d)return;st.day=d;st.ev=D[d][0].num;st.ht=1;st.touched=Date.now();fillEv();render()};
+$('ev').onchange=e=>{st.ev=+e.target.value;st.ht=1;st.touched=Date.now();fillHt();render()};
+$('ht').onchange=e=>{st.ht=+e.target.value;st.touched=Date.now();render()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('cur').onclick=()=>{st.touched=0;jumpNow();render()};
+$('sync').onclick=()=>{st.log.push({day:st.day,ev:st.ev,ht:st.ht,t:Date.now()});st.touched=0;st.nudged=Date.now();$('alert').hidden=true;askPerm();render()};
+$('undo').onclick=()=>{const L=taps(st.day);if(!L.length)return;const k=L[L.length-1];st.log=st.log.filter(x=>x!==k);showAlert('info',`Removed the tap for #${k.ev} heat ${k.ht} at ${fmt(k.t)}`);render()};
+$('test').onclick=async()=>{showAlert('info','Testing…');const p=await askPerm();const ok=p==='granted'&&await notify('Test: notifications are working','test');
+ showAlert('info',ok?'Test notification sent.':p==='denied'?'Notifications are blocked for this site in Chrome settings.':'Notifications are not available here. Open the page in Chrome.')};
+window.addEventListener('resize',chart);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+fillEv();render();setInterval(render,15000);
+}
 </script></body></html>

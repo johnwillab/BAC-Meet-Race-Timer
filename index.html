@@ -37,20 +37,25 @@ svg text{fill:var(--dim);font-size:11px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
 .note{font-size:12px;color:var(--dim)}
+html[data-view="1"] .ctl{display:none!important}
+html:not([data-view="1"]) .viewonly{display:none!important}
+.feed{font-size:13px;color:var(--dim);margin-top:6px}
 </style></head><body>
 <h1>BAC HOLIDAY INVITE · RACE CLOCK</h1>
 <div id="alert" class="alert" hidden></div>
 <div class="card">
   <div class="seg" id="days"><button data-d="sat">Saturday</button><button data-d="sun">Sunday</button></div>
-  <div class="row">
+  <div class="row ctl">
     <div style="flex:2"><label>Event</label><select id="ev"></select></div>
     <div style="flex:1"><label>Heat</label><select id="ht"></select></div>
   </div>
-  <div class="btns"><button id="prev">− Heat</button><button id="cur">Now</button><button id="next">Heat +</button></div>
-  <div id="preview" class="preview"></div>
-  <button id="sync" class="sync">Buzzer — this heat just started</button>
-  <div class="btns"><button id="undo" class="small">Undo last buzzer</button><button id="test" class="small">Test notification</button></div>
+  <div class="btns ctl"><button id="prev">− Heat</button><button id="cur">Now</button><button id="next">Heat +</button></div>
+  <div id="preview" class="preview ctl"></div>
+  <div class="viewonly"><label>In the water now (estimated)</label><div id="livenow" style="font-size:22px;font-weight:800"></div></div>
+  <button id="sync" class="sync ctl">Buzzer — this heat just started</button>
+  <div class="btns ctl"><button id="undo" class="small">Undo last buzzer</button><button id="test" class="small">Test notification</button></div>
   <div id="pace" class="sub" style="margin-top:8px"></div>
+  <div id="feed" class="feed"></div>
 </div>
 <div class="card"><label>Jackson · next race</label><div id="jbig"></div><div id="jsub" class="sub"></div></div>
 <div class="card"><label>Bennett · next race</label><div id="bbig" style="font-size:28px;font-weight:800;margin:4px 0"></div><div id="bsub" class="sub"></div></div>
@@ -62,16 +67,18 @@ svg text{fill:var(--dim);font-size:11px}
 </div>
 <div class="card"><label>Jackson · all races</label><table id="jt"></table></div>
 <div class="card"><label>Bennett · all races</label><table id="bt"></table></div>
-<p class="note">Version 4 · Predictions only change when you tap the buzzer button. Heat − / + and the pickers just preview when a heat should start. Each tap is kept, and the pace is learned from all taps that day (newer taps count more). Estimates use the slowest seed in each heat + 25 s between heats (+15 s backstroke) + the 5 min breaks. NT heats use the slowest seed in the event. Sunday heats are projected from the psych sheet (marked est). Notifications fire while Chrome is still running; leave the tab open or add it to your home screen.</p>
+<p class="note">Version 5 · Predictions only change when you tap the buzzer button. Heat − / + and the pickers just preview when a heat should start. Each tap is kept, and the pace is learned from all taps that day (newer taps count more). Estimates use the slowest seed in each heat + 25 s between heats (+15 s backstroke) + the 5 min breaks. NT heats use the slowest seed in the event. Sunday heats are projected from the psych sheet (marked est). Notifications fire while Chrome is still running; leave the tab open or add it to your home screen.</p>
 <script>
 {
+const VIEW=document.documentElement.dataset.view==='1';
+const FEED='https://ntfy.sh/bac-invite-clock-b37c8dd1bb61179a';
 const D={"sat": [{"num": 3, "name": "100 IM", "heats": [147.7, 147.7, 147.7, 147.7, 147.7, 137.2, 131.8, 126.9, 120.0, 117.0, 108.8, 100.0], "breakBefore": 0, "start": "9:30 AM"}, {"num": 4, "name": "200 Free", "heats": [262.1, 262.1, 250.4, 224.8, 206.9, 192.0, 183.4, 167.3, 151.3], "breakBefore": 0, "start": "9:54 AM"}, {"num": 5, "name": "10&U 25 Free", "heats": [62.2, 62.2, 56.7, 53.8, 51.1, 48.2, 45.8], "breakBefore": 300, "start": "10:30 AM"}, {"num": 6, "name": "100 Breast", "heats": [178.9, 178.9, 178.9, 178.9, 151.5, 143.5, 135.5, 129.1, 120.5, 112.3, 101.3], "breakBefore": 300, "start": "10:41 AM"}, {"num": 7, "name": "50 Fly", "heats": [96.5, 96.5, 89.7, 82.7, 79.8, 75.1, 71.0, 67.8, 64.6, 62.2, 59.9, 58.2, 55.9], "breakBefore": 0, "start": "11:05 AM"}, {"num": 8, "name": "11&O 200 Back", "heats": [234.3, 234.3, 179.1], "breakBefore": 0, "start": "11:20 AM"}, {"num": 9, "name": "50 Free", "heats": [100.2, 100.2, 100.2, 100.2, 90.7, 85.7, 77.4, 73.2, 71.1, 68.3, 66.2, 65.0, 63.9, 63.0, 62.2, 60.9, 59.5, 58.0, 56.6, 55.6, 54.6, 53.4, 51.9], "breakBefore": 0, "start": "11:31 AM"}, {"num": 10, "name": "11&O 200 Fly", "heats": [200.3, 184.2], "breakBefore": 0, "start": "11:57 AM"}, {"num": 11, "name": "10&U 25 Fly", "heats": [69.7, 69.7, 69.7, 69.7, 59.0, 51.0], "breakBefore": 300, "start": "12:08 PM"}, {"num": 12, "name": "200 Free Relay", "heats": [283.4, 198.8, 169.7, 143.5], "breakBefore": 300, "start": "12:19 PM"}], "sun": [{"num": 13, "name": "11&O 200 Breast", "heats": [280.2, 243.3, 205.7, 182.1], "breakBefore": 0, "start": "9:30 AM"}, {"num": 14, "name": "50 Back", "heats": [116.7, 116.7, 116.7, 106.6, 94.7, 91.7, 88.2, 86.2, 82.8, 80.8, 77.0, 73.7], "breakBefore": 0, "start": "9:46 AM"}, {"num": 15, "name": "100 Free", "heats": [173.0, 173.0, 145.4, 139.0, 127.8, 119.9, 117.0, 113.7, 110.4, 106.0, 100.2, 97.0, 93.9, 90.7, 88.6, 84.8, 83.1, 78.3], "breakBefore": 0, "start": "10:03 AM"}, {"num": 16, "name": "10&U 25 Back", "heats": [75.3, 75.3, 72.0, 68.4, 65.3], "breakBefore": 300, "start": "10:42 AM"}, {"num": 17, "name": "200 IM", "heats": [255.6, 255.6, 255.6, 217.0, 191.2], "breakBefore": 300, "start": "10:52 AM"}, {"num": 18, "name": "100 Fly", "heats": [144.2, 144.2, 123.4, 105.0, 96.6, 88.5], "breakBefore": 0, "start": "11:10 AM"}, {"num": 19, "name": "50 Breast", "heats": [94.8, 94.8, 94.8, 93.6, 83.4, 81.7, 80.0, 78.3, 73.5, 70.5, 65.0, 62.6], "breakBefore": 0, "start": "11:21 AM"}, {"num": 20, "name": "100 Back", "heats": [196.7, 196.7, 163.5, 156.6, 149.0, 145.4, 135.1, 127.0, 123.5, 111.2, 104.2], "breakBefore": 0, "start": "11:37 AM"}, {"num": 21, "name": "10&U 25 Breast", "heats": [60.7, 60.7, 60.7, 60.7, 58.5], "breakBefore": 300, "start": "12:08 PM"}, {"num": 22, "name": "500 Free", "heats": [543.3, 515.7, 473.6, 416.6, 379.6], "breakBefore": 300, "start": "12:17 PM"}], "races": {"jackson": [{"day": "sat", "ev": 4, "heat": 8, "lane": 2}, {"day": "sat", "ev": 7, "heat": 10, "lane": 3}, {"day": "sat", "ev": 9, "heat": 21, "lane": 1}, {"day": "sat", "ev": 12, "heat": 4, "lane": 1, "note": "BAC E, 3rd leg"}, {"day": "sun", "ev": 15, "heat": 15, "est": true}, {"day": "sun", "ev": 18, "heat": 4, "est": true}, {"day": "sun", "ev": 22, "heat": 4, "est": true}], "bennett": [{"day": "sat", "ev": 4, "heat": 3, "lane": 1}, {"day": "sat", "ev": 7, "heat": 6, "lane": 5}, {"day": "sat", "ev": 9, "heat": 14, "lane": 5}, {"day": "sat", "ev": 12, "heat": 3, "lane": 6, "note": "BAC J, 2nd leg"}, {"day": "sun", "ev": 15, "heat": 6, "est": true}, {"day": "sun", "ev": 19, "heat": 6, "est": true}, {"day": "sun", "ev": 20, "heat": 6, "est": true}]}};
 const $=id=>document.getElementById(id);
 let st={day:'sat',ev:3,ht:1,log:[],fired:{},nudged:0,touched:0};
-try{const s=JSON.parse(localStorage.getItem('raceclock'));if(s&&D[s.day]){st.day=s.day;if(s.ev)st.ev=s.ev;if(s.ht)st.ht=s.ht;if(s.fired)st.fired=s.fired;if(s.nudged)st.nudged=s.nudged;
+try{const s=JSON.parse(localStorage.getItem(VIEW?'raceclock-view':'raceclock'));if(s&&D[s.day]){st.day=s.day;if(s.ev)st.ev=s.ev;if(s.ht)st.ht=s.ht;if(s.fired)st.fired=s.fired;if(s.nudged)st.nudged=s.nudged;
  if(Array.isArray(s.log))st.log=s.log;else for(const x of [s.last,s.sync])if(x&&x.t&&!st.log.some(y=>y.t===x.t))st.log.push({day:x.day,ev:x.ev,ht:x.ht,t:x.t});
  st.log.sort((a,b)=>a.t-b.t)}}catch(e){}
-function save(){try{localStorage.setItem('raceclock',JSON.stringify(st))}catch(e){}}
+function save(){try{localStorage.setItem(VIEW?'raceclock-view':'raceclock',JSON.stringify(st))}catch(e){}}
 // raw seed offsets: heat seconds (h) and break seconds (b) from session start
 const R={};
 for(const d of ['sat','sun']){let h=0,b=0;R[d]={};for(const e of D[d]){b+=e.breakBefore;R[d][e.num]=[];e.heats.forEach(x=>{R[d][e.num].push({h,b,dur:x});h+=x})}}
@@ -109,14 +116,14 @@ function step(k){const L=D[st.day];let i=L.findIndex(e=>e.num==st.ev),h=st.ht+k;
 function jumpNow(){const lh=liveHeat(st.day);if(lh){st.ev=lh[0];st.ht=lh[1];fillEv()}}
 // alerts + notifications
 let swReg=null;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
+if(!VIEW&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 function getReg(){if(swReg)return Promise.resolve(swReg);if(!('serviceWorker' in navigator))return Promise.resolve(null);return Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),4000))])}
 async function askPerm(){try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}return window.Notification?Notification.permission:'unsupported'}
 async function notify(msg,tag){try{if(!window.Notification||Notification.permission!=='granted')return false;const r=await getReg();
  if(!r){new Notification('Race clock',{body:msg});return true}
  await r.showNotification('Race clock',{body:msg,tag,renotify:true,requireInteraction:tag==='race'});return true}catch(e){return false}}
 function showAlert(cls,msg){const a=$('alert');a.className='alert '+cls;a.hidden=false;a.innerHTML='';const d=document.createElement('div');d.textContent=msg;const b=document.createElement('button');b.textContent='OK';b.onclick=()=>{a.hidden=true};a.append(d,b)}
-function checkAlerts(){
+function checkAlerts(){if(VIEW)return;
  const j=nextRace(D.races.jackson.filter(r=>r.day===st.day));
  if(j&&j[1].ms!==undefined&&j[1].ms<=10.5*60000){const key=j[0].day+j[0].ev;if(!st.fired[key]){st.fired[key]=1;const m=`${label(j[0])} in about ${mins(j[1].ms)} min · ${detail(j[0])}`;showAlert('race',m);notify(m,'race')}}
  const L=taps(st.day);
@@ -139,7 +146,9 @@ function render(){
  if(!L.length){$('bbig').textContent='—';$('bsub').textContent=''}
  else if(!b){$('bbig').textContent='Done';$('bsub').textContent=''}
  else{$('bbig').textContent=b[1].inWater?'In the water now':`${mins(b[1].ms)} min · ≈ ${fmt(b[1].p)}`;$('bsub').textContent=label(b[0])+' · '+detail(b[0])}
- table('jt',D.races.jackson);table('bt',D.races.bennett);chart();checkAlerts();save()}
+ table('jt',D.races.jackson);table('bt',D.races.bennett);chart();checkAlerts();
+ if(VIEW){const lh=liveHeat(st.day);$('livenow').textContent=lh?`#${lh[0]} ${evObj(st.day,lh[0]).name} · heat ${lh[1]}`:'Not started yet'}
+ $('feed').textContent=feedMsg;save()}
 function table(id,list){const t=$(id);t.innerHTML='';let marked=false;
  for(const r of list){const s=raceState(r);const tr=document.createElement('tr');let right;
   if(s.none)right=r.day==='sun'?'Sun '+evObj('sun',r.ev).start:'—';
@@ -162,17 +171,28 @@ function chart(){
  g+=line(seed,'#5b6b7a',true)+line(cur,'var(--acc)');
  for(const p of tap)g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="var(--go)" stroke="#0f1720" stroke-width="1.5"/>`;
  svg.innerHTML=g}
+// sharing with the parents page
+let feedMsg='';
+function pack(){return JSON.stringify({v:1,log:st.log.map(x=>[x.day==='sat'?'s':'u',x.ev,x.ht,x.t])})}
+async function publish(){if(VIEW)return;try{const r=await fetch(FEED,{method:'POST',body:pack()});feedMsg=r.ok?`Shared with parents page at ${fmt(Date.now())}`:'Sharing failed (will retry)';st.pub=r.ok?Date.now():0}catch(e){feedMsg='Sharing failed, no connection (will retry)'}$('feed').textContent=feedMsg;save()}
+async function pull(){try{const r=await fetch(FEED+'/json?poll=1&since=latest',{cache:'no-store'});const lines=(await r.text()).trim().split('\n').filter(Boolean);
+ if(!lines.length){feedMsg='Waiting for the first buzzer tap';$('feed').textContent=feedMsg;return}
+ const m=JSON.parse(lines[lines.length-1]);const o=JSON.parse(m.message);
+ if(o&&Array.isArray(o.log)){st.log=o.log.map(a=>({day:a[0]==='s'?'sat':'sun',ev:a[1],ht:a[2],t:a[3]}));feedMsg=`Live · checked ${fmt(Date.now())}`;render()}}
+ catch(e){feedMsg='Could not reach live updates; showing last known times';$('feed').textContent=feedMsg}}
 // controls
 $('days').onclick=e=>{const d=e.target.dataset.d;if(!d)return;st.day=d;st.ev=D[d][0].num;st.ht=1;st.touched=Date.now();fillEv();render()};
 $('ev').onchange=e=>{st.ev=+e.target.value;st.ht=1;st.touched=Date.now();fillHt();render()};
 $('ht').onchange=e=>{st.ht=+e.target.value;st.touched=Date.now();render()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('cur').onclick=()=>{st.touched=0;jumpNow();render()};
-$('sync').onclick=()=>{st.log.push({day:st.day,ev:st.ev,ht:st.ht,t:Date.now()});st.touched=0;st.nudged=Date.now();$('alert').hidden=true;askPerm();render()};
-$('undo').onclick=()=>{const L=taps(st.day);if(!L.length)return;const k=L[L.length-1];st.log=st.log.filter(x=>x!==k);showAlert('info',`Removed the tap for #${k.ev} heat ${k.ht} at ${fmt(k.t)}`);render()};
+$('sync').onclick=()=>{st.log.push({day:st.day,ev:st.ev,ht:st.ht,t:Date.now()});st.touched=0;st.nudged=Date.now();$('alert').hidden=true;askPerm();render();publish()};
+$('undo').onclick=()=>{const L=taps(st.day);if(!L.length)return;const k=L[L.length-1];st.log=st.log.filter(x=>x!==k);showAlert('info',`Removed the tap for #${k.ev} heat ${k.ht} at ${fmt(k.t)}`);render();publish()};
 $('test').onclick=async()=>{showAlert('info','Testing…');const p=await askPerm();const ok=p==='granted'&&await notify('Test: notifications are working','test');
  showAlert('info',ok?'Test notification sent.':p==='denied'?'Notifications are blocked for this site in Chrome settings.':'Notifications are not available here. Open the page in Chrome.')};
 window.addEventListener('resize',chart);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+if(VIEW){const td=new Date();if(td.getMonth()===11&&td.getDate()===20)st.day='sun';else if(td.getMonth()===11&&td.getDate()===19)st.day='sat'}
 fillEv();render();setInterval(render,15000);
+if(VIEW){pull();setInterval(pull,30000)}else{if(st.log.length)publish();setInterval(()=>{if(st.log.length)publish()},10*60000)}
 }
 </script></body></html>

@@ -57,6 +57,10 @@ html:not([data-view="1"]) .viewonly{display:none!important}
   <div id="pace" class="sub" style="margin-top:8px"></div>
   <div id="feed" class="feed"></div>
   <button id="share" class="small ctl" style="margin-top:6px">Retry sharing</button>
+  <details class="ctl" style="margin-top:8px"><summary class="sub">Parents page connection</summary>
+   <div class="sub" style="margin:6px 0">Paste a GitHub fine-grained token with Contents read/write on this repo only. It stays on this phone.</div>
+   <input id="tokin" type="password" autocomplete="off" placeholder="github_pat_…" style="width:100%;font-size:16px;padding:10px;border-radius:10px;background:#0c131b;color:var(--txt);border:1px solid var(--line)">
+   <button id="toksave" class="small" style="margin-top:6px">Save token and share</button></details>
 </div>
 <div class="card"><label>Jackson · next race</label><div id="jbig"></div><div id="jsub" class="sub"></div></div>
 <div class="card"><label>Bennett · next race</label><div id="bbig" style="font-size:28px;font-weight:800;margin:4px 0"></div><div id="bsub" class="sub"></div></div>
@@ -68,11 +72,11 @@ html:not([data-view="1"]) .viewonly{display:none!important}
 </div>
 <div class="card"><label>Jackson · all races</label><table id="jt"></table></div>
 <div class="card"><label>Bennett · all races</label><table id="bt"></table></div>
-<p class="note">Version 7 · Predictions only change when you tap the buzzer button. Heat − / + and the pickers just preview when a heat should start. Each tap is kept, and the pace is learned from all taps that day (newer taps count more). Estimates use the slowest seed in each heat + 25 s between heats (+15 s backstroke) + the 5 min breaks. NT heats use the slowest seed in the event. Sunday heats are projected from the psych sheet (marked est). Notifications fire while Chrome is still running; leave the tab open or add it to your home screen.</p>
+<p class="note">Version 8 · Predictions only change when you tap the buzzer button. Heat − / + and the pickers just preview when a heat should start. Each tap is kept, and the pace is learned from all taps that day (newer taps count more). Estimates use the slowest seed in each heat + 25 s between heats (+15 s backstroke) + the 5 min breaks. NT heats use the slowest seed in the event. Sunday heats are projected from the psych sheet (marked est). Notifications fire while Chrome is still running; leave the tab open or add it to your home screen.</p>
 <script>
 {
 const VIEW=document.documentElement.dataset.view==='1';
-const FEED='https://ntfy.sh/bac-invite-clock-b37c8dd1bb61179a';
+const API='https://api.github.com/repos/johnwillab/BAC-Meet-Race-Timer/contents/log.json';
 const D={"sat": [{"num": 3, "name": "100 IM", "heats": [147.7, 147.7, 147.7, 147.7, 147.7, 137.2, 131.8, 126.9, 120.0, 117.0, 108.8, 100.0], "breakBefore": 0, "start": "9:30 AM"}, {"num": 4, "name": "200 Free", "heats": [262.1, 262.1, 250.4, 224.8, 206.9, 192.0, 183.4, 167.3, 151.3], "breakBefore": 0, "start": "9:54 AM"}, {"num": 5, "name": "10&U 25 Free", "heats": [62.2, 62.2, 56.7, 53.8, 51.1, 48.2, 45.8], "breakBefore": 300, "start": "10:30 AM"}, {"num": 6, "name": "100 Breast", "heats": [178.9, 178.9, 178.9, 178.9, 151.5, 143.5, 135.5, 129.1, 120.5, 112.3, 101.3], "breakBefore": 300, "start": "10:41 AM"}, {"num": 7, "name": "50 Fly", "heats": [96.5, 96.5, 89.7, 82.7, 79.8, 75.1, 71.0, 67.8, 64.6, 62.2, 59.9, 58.2, 55.9], "breakBefore": 0, "start": "11:05 AM"}, {"num": 8, "name": "11&O 200 Back", "heats": [234.3, 234.3, 179.1], "breakBefore": 0, "start": "11:20 AM"}, {"num": 9, "name": "50 Free", "heats": [100.2, 100.2, 100.2, 100.2, 90.7, 85.7, 77.4, 73.2, 71.1, 68.3, 66.2, 65.0, 63.9, 63.0, 62.2, 60.9, 59.5, 58.0, 56.6, 55.6, 54.6, 53.4, 51.9], "breakBefore": 0, "start": "11:31 AM"}, {"num": 10, "name": "11&O 200 Fly", "heats": [200.3, 184.2], "breakBefore": 0, "start": "11:57 AM"}, {"num": 11, "name": "10&U 25 Fly", "heats": [69.7, 69.7, 69.7, 69.7, 59.0, 51.0], "breakBefore": 300, "start": "12:08 PM"}, {"num": 12, "name": "200 Free Relay", "heats": [283.4, 198.8, 169.7, 143.5], "breakBefore": 300, "start": "12:19 PM"}], "sun": [{"num": 13, "name": "11&O 200 Breast", "heats": [280.2, 243.3, 205.7, 182.1], "breakBefore": 0, "start": "9:30 AM"}, {"num": 14, "name": "50 Back", "heats": [116.7, 116.7, 116.7, 106.6, 94.7, 91.7, 88.2, 86.2, 82.8, 80.8, 77.0, 73.7], "breakBefore": 0, "start": "9:46 AM"}, {"num": 15, "name": "100 Free", "heats": [173.0, 173.0, 145.4, 139.0, 127.8, 119.9, 117.0, 113.7, 110.4, 106.0, 100.2, 97.0, 93.9, 90.7, 88.6, 84.8, 83.1, 78.3], "breakBefore": 0, "start": "10:03 AM"}, {"num": 16, "name": "10&U 25 Back", "heats": [75.3, 75.3, 72.0, 68.4, 65.3], "breakBefore": 300, "start": "10:42 AM"}, {"num": 17, "name": "200 IM", "heats": [255.6, 255.6, 255.6, 217.0, 191.2], "breakBefore": 300, "start": "10:52 AM"}, {"num": 18, "name": "100 Fly", "heats": [144.2, 144.2, 123.4, 105.0, 96.6, 88.5], "breakBefore": 0, "start": "11:10 AM"}, {"num": 19, "name": "50 Breast", "heats": [94.8, 94.8, 94.8, 93.6, 83.4, 81.7, 80.0, 78.3, 73.5, 70.5, 65.0, 62.6], "breakBefore": 0, "start": "11:21 AM"}, {"num": 20, "name": "100 Back", "heats": [196.7, 196.7, 163.5, 156.6, 149.0, 145.4, 135.1, 127.0, 123.5, 111.2, 104.2], "breakBefore": 0, "start": "11:37 AM"}, {"num": 21, "name": "10&U 25 Breast", "heats": [60.7, 60.7, 60.7, 60.7, 58.5], "breakBefore": 300, "start": "12:08 PM"}, {"num": 22, "name": "500 Free", "heats": [543.3, 515.7, 473.6, 416.6, 379.6], "breakBefore": 300, "start": "12:17 PM"}], "races": {"jackson": [{"day": "sat", "ev": 4, "heat": 8, "lane": 2}, {"day": "sat", "ev": 7, "heat": 10, "lane": 3}, {"day": "sat", "ev": 9, "heat": 21, "lane": 1}, {"day": "sat", "ev": 12, "heat": 4, "lane": 1, "note": "BAC E, 3rd leg"}, {"day": "sun", "ev": 15, "heat": 15, "est": true}, {"day": "sun", "ev": 18, "heat": 4, "est": true}, {"day": "sun", "ev": 22, "heat": 4, "est": true}], "bennett": [{"day": "sat", "ev": 4, "heat": 3, "lane": 1}, {"day": "sat", "ev": 7, "heat": 6, "lane": 5}, {"day": "sat", "ev": 9, "heat": 14, "lane": 5}, {"day": "sat", "ev": 12, "heat": 3, "lane": 6, "note": "BAC J, 2nd leg"}, {"day": "sun", "ev": 15, "heat": 6, "est": true}, {"day": "sun", "ev": 19, "heat": 6, "est": true}, {"day": "sun", "ev": 20, "heat": 6, "est": true}]}};
 const $=id=>document.getElementById(id);
 let st={day:'sat',ev:3,ht:1,log:[],fired:{},nudged:0,touched:0};
@@ -172,27 +176,32 @@ function chart(){
  g+=line(seed,'#5b6b7a',true)+line(cur,'var(--acc)');
  for(const p of tap)g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="var(--go)" stroke="#0f1720" stroke-width="1.5"/>`;
  svg.innerHTML=g}
-// sharing with the parents page
-let feedMsg='';
+// sharing with the parents page through the repo's data branch
+let feedMsg='',etag='';
 function pack(){return JSON.stringify({v:1,log:st.log.map(x=>[x.day==='sat'?'s':'u',x.ev,x.ht,x.t])})}
-async function publish(){if(VIEW)return;feedMsg='Sharing…';$('feed').textContent=feedMsg;
- const body=pack();
- try{await fetch(FEED,{method:'POST',body,mode:'no-cors'});st.pub=Date.now();feedMsg='Sent '+fmt(Date.now())+' · checking…';$('feed').textContent=feedMsg;
-  setTimeout(verify,2500)}
- catch(e){feedMsg=`Sharing failed: ${e.name}: ${e.message}`;$('feed').textContent=feedMsg}save()}
-async function verify(){ // read back exactly what the parents page reads
- try{const r=await fetch(FEED+'/json?poll=1&since=latest',{cache:'no-store'});const lines=(await r.text()).trim().split('\n').filter(Boolean);
-  const m=lines.length?JSON.parse(lines[lines.length-1]):null;
-  feedMsg=m&&m.message===pack()?`Shared with parents page at ${fmt(Date.now())} ✓`:'Sent, but the parents feed does not show it yet. Tap Retry sharing.'}
- catch(e){feedMsg=`Sent, but reading it back failed: ${e.name}: ${e.message}`}
- $('feed').textContent=feedMsg}
-async function pull(){try{const r=await fetch(FEED+'/json?poll=1&since=latest',{cache:'no-store'});const lines=(await r.text()).trim().split('\n').filter(Boolean);
- if(!lines.length){feedMsg='Waiting for the first buzzer tap';$('feed').textContent=feedMsg;return}
- const m=JSON.parse(lines[lines.length-1]);const o=JSON.parse(m.message);
- if(o&&Array.isArray(o.log)){st.log=o.log.map(a=>({day:a[0]==='s'?'sat':'sun',ev:a[1],ht:a[2],t:a[3]}));feedMsg=`Live · checked ${fmt(Date.now())}`;render()}}
+function tok(){try{return localStorage.getItem('ghtoken')||''}catch(e){return ''}}
+const b64=t=>btoa(unescape(encodeURIComponent(t)));
+async function publish(){if(VIEW)return;const T=tok();
+ if(!T){feedMsg='Parents page not connected: add your GitHub token below.';$('feed').textContent=feedMsg;return}
+ feedMsg='Sharing…';$('feed').textContent=feedMsg;
+ const H={Authorization:'Bearer '+T,Accept:'application/vnd.github+json'};
+ try{let sha;const g=await fetch(API+'?ref=data&t='+Date.now(),{headers:H,cache:'no-store'});
+  if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('read HTTP '+g.status);
+  const r=await fetch(API,{method:'PUT',headers:H,body:JSON.stringify({message:'Buzzer taps',content:b64(pack()),branch:'data',sha})});
+  if(r.ok){feedMsg=`Shared with parents page at ${fmt(Date.now())} ✓`;st.pub=Date.now()}
+  else{let t='';try{t=(await r.json()).message}catch(e){}feedMsg=`Sharing failed: HTTP ${r.status} ${t}`}}
+ catch(e){feedMsg=`Sharing failed: ${e.message}`}
+ $('feed').textContent=feedMsg;save()}
+async function pull(){try{const h={Accept:'application/vnd.github.raw+json'};if(etag)h['If-None-Match']=etag;
+  const r=await fetch(API+'?ref=data',{headers:h,cache:'no-store'});
+  if(r.status===304){feedMsg=`Live · checked ${fmt(Date.now())}`;$('feed').textContent=feedMsg;return}
+  if(!r.ok)throw new Error('HTTP '+r.status);etag=r.headers.get('ETag')||'';
+  const o=JSON.parse(await r.text());
+  if(o&&Array.isArray(o.log)){st.log=o.log.map(a=>({day:a[0]==='s'?'sat':'sun',ev:a[1],ht:a[2],t:a[3]}));feedMsg=o.log.length?`Live · checked ${fmt(Date.now())}`:'Waiting for the first buzzer tap';render()}}
  catch(e){feedMsg=`Could not reach live updates (${e.message}); showing last known times`;$('feed').textContent=feedMsg}}
 // controls
 $('share').onclick=()=>publish();
+$('toksave').onclick=()=>{const v=$('tokin').value.trim();if(!v)return;try{localStorage.setItem('ghtoken',v)}catch(e){}$('tokin').value='';publish()};
 $('days').onclick=e=>{const d=e.target.dataset.d;if(!d)return;st.day=d;st.ev=D[d][0].num;st.ht=1;st.touched=Date.now();fillEv();render()};
 $('ev').onchange=e=>{st.ev=+e.target.value;st.ht=1;st.touched=Date.now();fillHt();render()};
 $('ht').onchange=e=>{st.ht=+e.target.value;st.touched=Date.now();render()};
@@ -205,6 +214,6 @@ $('test').onclick=async()=>{showAlert('info','Testing…');const p=await askPerm
 window.addEventListener('resize',chart);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 if(VIEW){const td=new Date();if(td.getMonth()===11&&td.getDate()===20)st.day='sun';else if(td.getMonth()===11&&td.getDate()===19)st.day='sat'}
 fillEv();render();setInterval(render,15000);
-if(VIEW){pull();setInterval(pull,30000)}else{if(st.log.length)publish();setInterval(()=>{if(st.log.length)publish()},10*60000)}
+if(VIEW){pull();setInterval(pull,60000)}else{if(st.log.length)publish();setInterval(()=>{if(st.log.length)publish()},10*60000)}
 }
 </script></body></html>

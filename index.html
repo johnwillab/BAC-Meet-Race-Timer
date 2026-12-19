@@ -64,7 +64,7 @@ const D={"sat": [{"num": 3, "name": "100 IM", "heats": [147.7, 147.7, 147.7, 147
 const $=id=>document.getElementById(id);
 let st={day:'sat',ev:null,ht:1,sync:null,fired:{},nudged:0,cal:{a:0,h:0,n:0}};
 try{const s=JSON.parse(localStorage.getItem('raceclock'));if(s&&D[s.day])st=Object.assign(st,s)}catch(e){}
-if(!st.cal)st.cal={a:0,h:0,n:0};
+if(!st.cal)st.cal={a:0,h:0,n:0};if(!st.last&&st.sync)st.last=st.sync;
 // build timelines: offset in seconds from session start for each heat start
 // R = raw seed-based offsets (heat time and break time kept separately); T = offsets scaled by the learned pace
 const R={},T={};

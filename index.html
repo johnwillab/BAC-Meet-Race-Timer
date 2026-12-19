@@ -56,6 +56,7 @@ html:not([data-view="1"]) .viewonly{display:none!important}
   <div class="btns ctl"><button id="undo" class="small">Undo last buzzer</button><button id="test" class="small">Test notification</button></div>
   <div id="pace" class="sub" style="margin-top:8px"></div>
   <div id="feed" class="feed"></div>
+  <button id="share" class="small ctl" style="margin-top:6px">Retry sharing</button>
 </div>
 <div class="card"><label>Jackson · next race</label><div id="jbig"></div><div id="jsub" class="sub"></div></div>
 <div class="card"><label>Bennett · next race</label><div id="bbig" style="font-size:28px;font-weight:800;margin:4px 0"></div><div id="bsub" class="sub"></div></div>
@@ -67,7 +68,7 @@ html:not([data-view="1"]) .viewonly{display:none!important}
 </div>
 <div class="card"><label>Jackson · all races</label><table id="jt"></table></div>
 <div class="card"><label>Bennett · all races</label><table id="bt"></table></div>
-<p class="note">Version 5 · Predictions only change when you tap the buzzer button. Heat − / + and the pickers just preview when a heat should start. Each tap is kept, and the pace is learned from all taps that day (newer taps count more). Estimates use the slowest seed in each heat + 25 s between heats (+15 s backstroke) + the 5 min breaks. NT heats use the slowest seed in the event. Sunday heats are projected from the psych sheet (marked est). Notifications fire while Chrome is still running; leave the tab open or add it to your home screen.</p>
+<p class="note">Version 6 · Predictions only change when you tap the buzzer button. Heat − / + and the pickers just preview when a heat should start. Each tap is kept, and the pace is learned from all taps that day (newer taps count more). Estimates use the slowest seed in each heat + 25 s between heats (+15 s backstroke) + the 5 min breaks. NT heats use the slowest seed in the event. Sunday heats are projected from the psych sheet (marked est). Notifications fire while Chrome is still running; leave the tab open or add it to your home screen.</p>
 <script>
 {
 const VIEW=document.documentElement.dataset.view==='1';
@@ -174,13 +175,19 @@ function chart(){
 // sharing with the parents page
 let feedMsg='';
 function pack(){return JSON.stringify({v:1,log:st.log.map(x=>[x.day==='sat'?'s':'u',x.ev,x.ht,x.t])})}
-async function publish(){if(VIEW)return;try{const r=await fetch(FEED,{method:'POST',body:pack()});feedMsg=r.ok?`Shared with parents page at ${fmt(Date.now())}`:'Sharing failed (will retry)';st.pub=r.ok?Date.now():0}catch(e){feedMsg='Sharing failed, no connection (will retry)'}$('feed').textContent=feedMsg;save()}
+async function publish(){if(VIEW)return;feedMsg='Sharing…';$('feed').textContent=feedMsg;
+ try{const r=await fetch(FEED,{method:'POST',body:pack()});
+  if(r.ok){feedMsg=`Shared with parents page at ${fmt(Date.now())}`;st.pub=Date.now()}
+  else{let t='';try{t=(await r.text()).slice(0,140)}catch(e){}feedMsg=`Sharing failed: HTTP ${r.status} ${t}`}}
+ catch(e){feedMsg=`Sharing failed: ${e.name}: ${e.message} · online: ${navigator.onLine}`}
+ $('feed').textContent=feedMsg;save()}
 async function pull(){try{const r=await fetch(FEED+'/json?poll=1&since=latest',{cache:'no-store'});const lines=(await r.text()).trim().split('\n').filter(Boolean);
  if(!lines.length){feedMsg='Waiting for the first buzzer tap';$('feed').textContent=feedMsg;return}
  const m=JSON.parse(lines[lines.length-1]);const o=JSON.parse(m.message);
  if(o&&Array.isArray(o.log)){st.log=o.log.map(a=>({day:a[0]==='s'?'sat':'sun',ev:a[1],ht:a[2],t:a[3]}));feedMsg=`Live · checked ${fmt(Date.now())}`;render()}}
  catch(e){feedMsg='Could not reach live updates; showing last known times';$('feed').textContent=feedMsg}}
 // controls
+$('share').onclick=()=>publish();
 $('days').onclick=e=>{const d=e.target.dataset.d;if(!d)return;st.day=d;st.ev=D[d][0].num;st.ht=1;st.touched=Date.now();fillEv();render()};
 $('ev').onchange=e=>{st.ev=+e.target.value;st.ht=1;st.touched=Date.now();fillHt();render()};
 $('ht').onchange=e=>{st.ht=+e.target.value;st.touched=Date.now();render()};

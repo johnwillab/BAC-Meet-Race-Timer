@@ -43,6 +43,7 @@ td.r{text-align:right;white-space:nowrap}
   <button id="sync" class="syncb">Buzzer — sync to this heat</button>
   <button id="test" class="testb">Test notification</button>
   <div id="live" class="sub" style="margin-top:8px"></div>
+  <div class="sub" style="margin-top:4px"><span id="pace"></span> <button id="rpace" style="margin-left:6px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#0c131b;color:var(--dim);font-size:13px">Reset pace</button></div>
 </div>
 <div id="alert" class="alert" hidden></div>
 <div class="card">
@@ -57,15 +58,28 @@ td.r{text-align:right;white-space:nowrap}
 </div>
 <div class="card"><label>Jackson · all races</label><table id="jt"></table></div>
 <div class="card"><label>Bennett · all races</label><table id="bt"></table></div>
-<p class="note">Version 2 · Hit the green button when the start buzzer goes for the heat shown; the clock then runs on its own from that moment. Notifications fire while Chrome is still running; leave this tab open in the background. Add it to your home screen for best results. You get one at about 10 min before each of Jackson's races, and a re-sync nudge after 20 min without a sync. Estimate = slowest seed in each heat + 25 s between heats (+15 s for backstroke) + 5 min breaks from the session report. NT heats use the slowest seed in that event. The heat you pick is treated as just starting. Saturday heats come from the printed program; Sunday heats are projected from the psych sheet (marked est) and can shift with scratches.</p>
+<p class="note">Version 3 · Hit the green button when the start buzzer goes for the heat shown; the clock then runs on its own from that moment. Notifications fire while Chrome is still running; leave this tab open in the background. Add it to your home screen for best results. You get one at about 10 min before each of Jackson's races, and a re-sync nudge after 20 min without a sync. Estimate = slowest seed in each heat + 25 s between heats (+15 s for backstroke) + 5 min breaks from the session report. NT heats use the slowest seed in that event. The heat you pick is treated as just starting. Saturday heats come from the printed program; Sunday heats are projected from the psych sheet (marked est) and can shift with scratches.</p>
 <script>
 const D={"sat": [{"num": 3, "name": "100 IM", "heats": [147.7, 147.7, 147.7, 147.7, 147.7, 137.2, 131.8, 126.9, 120.0, 117.0, 108.8, 100.0], "breakBefore": 0, "start": "9:30 AM"}, {"num": 4, "name": "200 Free", "heats": [262.1, 262.1, 250.4, 224.8, 206.9, 192.0, 183.4, 167.3, 151.3], "breakBefore": 0, "start": "9:54 AM"}, {"num": 5, "name": "10&U 25 Free", "heats": [62.2, 62.2, 56.7, 53.8, 51.1, 48.2, 45.8], "breakBefore": 300, "start": "10:30 AM"}, {"num": 6, "name": "100 Breast", "heats": [178.9, 178.9, 178.9, 178.9, 151.5, 143.5, 135.5, 129.1, 120.5, 112.3, 101.3], "breakBefore": 300, "start": "10:41 AM"}, {"num": 7, "name": "50 Fly", "heats": [96.5, 96.5, 89.7, 82.7, 79.8, 75.1, 71.0, 67.8, 64.6, 62.2, 59.9, 58.2, 55.9], "breakBefore": 0, "start": "11:05 AM"}, {"num": 8, "name": "11&O 200 Back", "heats": [234.3, 234.3, 179.1], "breakBefore": 0, "start": "11:20 AM"}, {"num": 9, "name": "50 Free", "heats": [100.2, 100.2, 100.2, 100.2, 90.7, 85.7, 77.4, 73.2, 71.1, 68.3, 66.2, 65.0, 63.9, 63.0, 62.2, 60.9, 59.5, 58.0, 56.6, 55.6, 54.6, 53.4, 51.9], "breakBefore": 0, "start": "11:31 AM"}, {"num": 10, "name": "11&O 200 Fly", "heats": [200.3, 184.2], "breakBefore": 0, "start": "11:57 AM"}, {"num": 11, "name": "10&U 25 Fly", "heats": [69.7, 69.7, 69.7, 69.7, 59.0, 51.0], "breakBefore": 300, "start": "12:08 PM"}, {"num": 12, "name": "200 Free Relay", "heats": [283.4, 198.8, 169.7, 143.5], "breakBefore": 300, "start": "12:19 PM"}], "sun": [{"num": 13, "name": "11&O 200 Breast", "heats": [280.2, 243.3, 205.7, 182.1], "breakBefore": 0, "start": "9:30 AM"}, {"num": 14, "name": "50 Back", "heats": [116.7, 116.7, 116.7, 106.6, 94.7, 91.7, 88.2, 86.2, 82.8, 80.8, 77.0, 73.7], "breakBefore": 0, "start": "9:46 AM"}, {"num": 15, "name": "100 Free", "heats": [173.0, 173.0, 145.4, 139.0, 127.8, 119.9, 117.0, 113.7, 110.4, 106.0, 100.2, 97.0, 93.9, 90.7, 88.6, 84.8, 83.1, 78.3], "breakBefore": 0, "start": "10:03 AM"}, {"num": 16, "name": "10&U 25 Back", "heats": [75.3, 75.3, 72.0, 68.4, 65.3], "breakBefore": 300, "start": "10:42 AM"}, {"num": 17, "name": "200 IM", "heats": [255.6, 255.6, 255.6, 217.0, 191.2], "breakBefore": 300, "start": "10:52 AM"}, {"num": 18, "name": "100 Fly", "heats": [144.2, 144.2, 123.4, 105.0, 96.6, 88.5], "breakBefore": 0, "start": "11:10 AM"}, {"num": 19, "name": "50 Breast", "heats": [94.8, 94.8, 94.8, 93.6, 83.4, 81.7, 80.0, 78.3, 73.5, 70.5, 65.0, 62.6], "breakBefore": 0, "start": "11:21 AM"}, {"num": 20, "name": "100 Back", "heats": [196.7, 196.7, 163.5, 156.6, 149.0, 145.4, 135.1, 127.0, 123.5, 111.2, 104.2], "breakBefore": 0, "start": "11:37 AM"}, {"num": 21, "name": "10&U 25 Breast", "heats": [60.7, 60.7, 60.7, 60.7, 58.5], "breakBefore": 300, "start": "12:08 PM"}, {"num": 22, "name": "500 Free", "heats": [543.3, 515.7, 473.6, 416.6, 379.6], "breakBefore": 300, "start": "12:17 PM"}], "races": {"jackson": [{"day": "sat", "ev": 4, "heat": 8, "lane": 2}, {"day": "sat", "ev": 7, "heat": 10, "lane": 3}, {"day": "sat", "ev": 9, "heat": 21, "lane": 1}, {"day": "sat", "ev": 12, "heat": 4, "lane": 1, "note": "BAC E, 3rd leg"}, {"day": "sun", "ev": 15, "heat": 15, "est": true}, {"day": "sun", "ev": 18, "heat": 4, "est": true}, {"day": "sun", "ev": 22, "heat": 4, "est": true}], "bennett": [{"day": "sat", "ev": 4, "heat": 3, "lane": 1}, {"day": "sat", "ev": 7, "heat": 6, "lane": 5}, {"day": "sat", "ev": 9, "heat": 14, "lane": 5}, {"day": "sat", "ev": 12, "heat": 3, "lane": 6, "note": "BAC J, 2nd leg"}, {"day": "sun", "ev": 15, "heat": 6, "est": true}, {"day": "sun", "ev": 19, "heat": 6, "est": true}, {"day": "sun", "ev": 20, "heat": 6, "est": true}]}};
 const $=id=>document.getElementById(id);
-let st={day:'sat',ev:null,ht:1,sync:null,fired:{},nudged:0};
+let st={day:'sat',ev:null,ht:1,sync:null,fired:{},nudged:0,cal:{a:0,h:0,n:0}};
 try{const s=JSON.parse(localStorage.getItem('raceclock'));if(s&&D[s.day])st=Object.assign(st,s)}catch(e){}
+if(!st.cal)st.cal={a:0,h:0,n:0};
 // build timelines: offset in seconds from session start for each heat start
-const T={};
-for(const d of ['sat','sun']){let o=0;T[d]={};for(const e of D[d]){o+=e.breakBefore;T[d][e.num]=[];e.heats.forEach((h,i)=>{T[d][e.num].push(o);o+=h})}}
+// R = raw seed-based offsets (heat time and break time kept separately); T = offsets scaled by the learned pace
+const R={},T={};
+for(const d of ['sat','sun']){let h=0,b=0;R[d]={};for(const e of D[d]){b+=e.breakBefore;R[d][e.num]=[];e.heats.forEach(x=>{R[d][e.num].push({h,b});h+=x})}}
+function pace(){const c=st.cal;if(!c||c.n<1||c.h<60)return 1;return Math.min(1.6,Math.max(0.6,c.a/c.h))}
+function buildT(){const f=pace();for(const d in R){T[d]={};for(const n in R[d])T[d][n]=R[d][n].map(o=>o.h*f+o.b)}}
+buildT();
+function learn(prev,cur){ // compare real time between two syncs with the seed estimate
+ if(!prev||prev.day!==cur.day)return;
+ const A=R[cur.day][prev.ev][prev.ht-1],B=R[cur.day][cur.ev][cur.ht-1];
+ const heat=B.h-A.h,brk=B.b-A.b,real=(cur.t-prev.t)/1000-brk;
+ if(heat<90||real<=0)return; // too short to learn from
+ const r=real/heat;if(r<0.5||r>2)return; // ignore obvious mis-taps
+ const c=st.cal;c.a=c.a*0.6+real;c.h=c.h*0.6+heat;c.n++; // newer syncs count more
+ buildT()}
 const evObj=(d,n)=>D[d].find(e=>e.num==n);
 function save(){try{localStorage.setItem('raceclock',JSON.stringify(st))}catch(e){}}
 function fillEv(){const s=$('ev');s.innerHTML='';for(const e of D[st.day]){const o=document.createElement('option');o.value=e.num;o.textContent=`#${e.num} ${e.name} (${e.start})`;s.appendChild(o)}
@@ -96,7 +110,8 @@ function table(id,list){const t=$(id);t.innerHTML='';let nextDone=false;
   else{right=s===0?'NOW':mins(s)+' min · '+clock(s);if(!nextDone){tr.className='next';nextDone=true}}
   tr.innerHTML=`<td>${r.day==='sat'?'Sat':'Sun'} ${label(r)}${r.est?'<span class="tag">est</span>':''}<br><span class="sub">${detail(r)}</span></td><td class="r">${right}</td>`;t.appendChild(tr)}}
 function nextOf(list){return list.map(r=>[r,status(r)]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1])[0]}
-function render(){
+function showPace(){const f=pace(),c=st.cal;$('pace').textContent=c.n<1?'Pace: seed estimate (learns after 2 syncs a few heats apart)':`Pace: heats taking ${Math.round(f*100)}% of seed estimate · learned from ${c.n} sync${c.n>1?'s':''}`}
+function render(){showPace();
  if(st.sync&&st.sync.day===st.day){const lh=liveHeat();if(lh&&(lh[0]!=st.ev||lh[1]!=st.ht)){st.ev=lh[0];st.ht=lh[1];fillEv()}
   const ago=Math.round((Date.now()-st.sync.t)/60000);$('live').innerHTML=`Synced to #${st.sync.ev} heat ${st.sync.ht} ${ago} min ago · picker follows the estimate`}
  else $('live').textContent='Not synced yet. The picked heat counts as just starting.';
@@ -123,7 +138,7 @@ function checkAlerts(){
  const j=nextOf(D.races.jackson);
  if(j&&isFinite(j[1])&&j[1]>0&&j[1]<=630){const key=j[0].day+j[0].ev;if(!st.fired[key]){st.fired[key]=1;const m=`${label(j[0])} in about ${mins(j[1])} min · ${detail(j[0])}`;showAlert('race',m);notify(m,'race')}}
  if(st.sync&&Date.now()-st.sync.t>20*60000&&Date.now()-st.nudged>20*60000&&j&&isFinite(j[1])){st.nudged=Date.now();const m='Re-sync the race clock at the next buzzer';showAlert('resync',m);notify(m,'resync')}}
-$('sync').onclick=()=>{st.sync={day:st.day,ev:st.ev,ht:st.ht,t:Date.now()};st.nudged=Date.now();$('alert').hidden=true;askPerm();
+$('sync').onclick=()=>{const prev=st.last;st.sync={day:st.day,ev:st.ev,ht:st.ht,t:Date.now()};st.last=st.sync;learn(prev,st.sync);st.nudged=Date.now();$('alert').hidden=true;askPerm();
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
  render()};
 $('test').onclick=async()=>{showAlert('resync','Testing…');
@@ -133,6 +148,7 @@ $('test').onclick=async()=>{showAlert('resync','Testing…');
   const info=`Permission: ${p} · service worker: ${reg?(reg.active?'active':'installing'):'none'} · secure: ${window.isSecureContext} · app mode: ${matchMedia('(display-mode: standalone)').matches}`;
   showAlert('resync',(ok?'Test notification sent. Check your notification shade.':p==='denied'?'Notifications are blocked. Chrome ⋮ → Settings → Site settings → Notifications → allow this site.':p==='default'?'Chrome did not show the permission prompt. Tap the lock/tune icon left of the address → Permissions → Notifications → Allow, then test again.':'Notification failed.')+' '+info+(err?' · error: '+err:''))}
  catch(e){showAlert('resync','Test error: '+e.message)}};
+$('rpace').onclick=()=>{st.cal={a:0,h:0,n:0};buildT();render()};
 $('days').onclick=e=>{const d=e.target.dataset.d;if(!d)return;st.sync=null;st.day=d;st.ev=D[d][0].num;st.ht=1;fillEv();render()};
 $('ev').onchange=e=>{st.sync=null;st.ev=+e.target.value;st.ht=1;fillHt();render()};
 $('ht').onchange=e=>{st.sync=null;st.ht=+e.target.value;render()};

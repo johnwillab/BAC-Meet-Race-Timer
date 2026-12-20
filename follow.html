@@ -74,15 +74,17 @@ let st={follow:[],notify:false,fired:{},atPool:0,times:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('bac-live'))||{})}catch(e){}
 if(!st.times)st.times={};
 const save=()=>{try{localStorage.setItem('bac-live',JSON.stringify(st))}catch(e){}};
-let taps=[],etag='',feedMsg='Checking for updates…';
+let taps=[],pauses=[],etag='',feedMsg='Checking for updates…';
 // timing model: raw seed offsets per heat (heat seconds + break seconds)
 const R={};{let h=0,b=0;for(const e of SUN){b+=e.breakBefore;R[e.num]=[];e.heats.forEach(x=>{R[e.num].push({h,b,dur:x});h+=x})}}
+function pausedBetween(a,b){let x=0;for(const p of pauses){const e=p.e||Date.now();x+=Math.max(0,Math.min(b,e)-Math.max(a,p.s))}return x}
+function shift(t0,p0){let p=p0;for(const q of pauses){if(q.s>=t0&&q.s<p)p+=(q.e||Date.now())-q.s}return p}
 function pace(){let a=0,h=0,n=0;for(let i=1;i<taps.length;i++){const A=R[taps[i-1].ev][taps[i-1].ht-1],B=R[taps[i].ev][taps[i].ht-1];
- const heat=B.h-A.h,real=(taps[i].t-taps[i-1].t)/1000-(B.b-A.b);if(heat<90||real<=0)continue;const r=real/heat;if(r<0.5||r>2)continue;a=a*0.6+real;h=h*0.6+heat;n++}
+ const heat=B.h-A.h,real=(taps[i].t-taps[i-1].t-pausedBetween(taps[i-1].t,taps[i].t))/1000-(B.b-A.b);if(heat<90||real<=0)continue;const r=real/heat;if(r<0.5||r>2)continue;a=a*0.6+real;h=h*0.6+heat;n++}
  return n&&h>=60?Math.min(1.6,Math.max(0.6,a/h)):1}
 function predict(e,ht){const B=R[e]&&R[e][ht-1];if(!B)return null;
- if(!taps.length)return DAY0+(B.h+B.b)*1000;
- const k=taps[taps.length-1],A=R[k.ev][k.ht-1];return k.t+((B.h-A.h)*pace()+(B.b-A.b))*1000}
+ if(!taps.length)return shift(DAY0,DAY0+(B.h+B.b)*1000);
+ const k=taps[taps.length-1],A=R[k.ev][k.ht-1];return shift(k.t,k.t+((B.h-A.h)*pace()+(B.b-A.b))*1000)}
 function liveHeat(){const now=Date.now();let best=null;for(const e of SUN)e.heats.forEach((_,i)=>{if(predict(e.num,i+1)<=now)best=[e.num,i+1]});return best}
 const fmt=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const mins=ms=>Math.round(ms/60000);
@@ -120,7 +122,8 @@ function renderResults(){const q=$('q').value.trim().toLowerCase();const box=$('
  box.innerHTML=list.length?list.map(r=>{const k=key(r),on=st.follow.includes(k);
   return `<div class="res"><div><b>${esc(pretty(r[0]))}</b><div class="sub">${r[1]} · ${esc(r[3])} · ${entriesFor(k).length} event${entriesFor(k).length>1?'s':''}</div></div><button class="ghost${on?' on':''}" data-fol="${esc(k)}">${on?'Following':'Follow'}</button></div>`}).join(''):'<p class="sub">No swimmer found for Sunday.</p>'}
 function render(){const lh=liveHeat();
- $('live').textContent=lh?`#${lh[0]} ${ev(lh[0]).name} · heat ${lh[1]}`:`Starts at ${fmt(DAY0)}`;
+ const pn=pauses.find(p=>!p.e);
+ $('live').textContent=(lh?`#${lh[0]} ${ev(lh[0]).name} · heat ${lh[1]}`:`Starts at ${fmt(DAY0)}`)+(pn?' · meet paused':'');
  $('feed').textContent=feedMsg;renderMine();chart();checkAlerts();
  $('nbtn').classList.toggle('on',st.notify);$('nbtn').textContent=st.notify?'Alerts on':'Notify me 10 min before';
  $('foot').textContent=(PROJECTED?'Heats and lanes are projected from the psych sheet until the Sunday heat sheet is posted, so they can change with scratches. ':'')+'Times are estimates from seed times and the pace the meet is actually running, updated as heat starts are marked at the pool.';save()}
@@ -139,7 +142,8 @@ function chart(){const svg=$('chart'),W=svg.clientWidth||340,H=240,pl=52,pr=8,pt
 async function pull(){try{const h={Accept:'application/vnd.github.raw+json'};if(etag)h['If-None-Match']=etag;
  const r=await fetch(API+'?ref=data',{headers:h,cache:'no-store'});
  if(r.status!==304){if(!r.ok)throw new Error('HTTP '+r.status);etag=r.headers.get('ETag')||'';const o=JSON.parse(await r.text());
-  taps=(o.log||[]).filter(a=>a[0]==='u').map(a=>({ev:a[1],ht:a[2],t:a[3]})).sort((a,b)=>a.t-b.t)}
+  taps=(o.log||[]).filter(a=>a[0]==='u').map(a=>({ev:a[1],ht:a[2],t:a[3]})).sort((a,b)=>a.t-b.t);
+  pauses=(o.pauses||[]).filter(a=>a[0]==='u').map(a=>({s:a[1],e:a[2]||0})).sort((a,b)=>a.s-b.s)}
  feedMsg=taps.length?`Live · last heat start marked ${fmt(taps[taps.length-1].t)} · checked ${fmt(Date.now())}`:`No heat starts marked yet, using the ${fmt(DAY0)} schedule`}
  catch(e){feedMsg=`Can't reach live updates right now (${e.message}); showing last known times`}render()}
 // alerts

@@ -46,6 +46,9 @@ html:not([data-view="1"]) .viewonly{display:none!important}
 #mysw .sr.dragging{background:#22384c;border-radius:10px;position:relative;z-index:2;box-shadow:0 6px 18px #0008}
 .det{padding:10px 0;border-top:1px solid var(--line)}.det:first-child{border-top:0;padding-top:0}.dh{margin-bottom:4px;font-size:17px}.x{border:0;background:none;color:var(--dim);font-size:18px;padding:4px 8px}
 #sres .sr{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.pauseb{width:100%;margin-top:8px;padding:12px;font-size:17px;font-weight:800;border-radius:12px;border:2px solid var(--warn);background:transparent;color:var(--warn)}
+.pauseb.on{background:var(--warn);color:#1d1400}
+.pbanner{background:var(--warn);color:#1d1400;border-radius:12px;padding:10px 12px;margin-top:8px;font-weight:700}
 </style></head><body>
 <h1>BAC HOLIDAY INVITE · RACE CLOCK</h1>
 <div id="alert" class="alert" hidden></div>
@@ -59,7 +62,9 @@ html:not([data-view="1"]) .viewonly{display:none!important}
   <div id="preview" class="preview ctl"></div>
   <div class="viewonly"><label>In the water now (estimated)</label><div id="livenow" style="font-size:22px;font-weight:800"></div></div>
   <button id="sync" class="sync ctl">Buzzer — this heat just started</button>
+  <button id="pause" class="pauseb ctl">Pause meet</button>
   <div class="btns ctl"><button id="undo" class="small">Undo last buzzer</button><button id="test" class="small">Test notification</button></div>
+  <div id="pbanner" class="pbanner" hidden></div>
   <div id="pace" class="sub" style="margin-top:8px"></div>
   <div id="feed" class="feed"></div>
   <button id="share" class="small ctl" style="margin-top:6px">Retry sharing</button>
@@ -78,15 +83,16 @@ html:not([data-view="1"]) .viewonly{display:none!important}
   <div class="legend"><span><i style="background:var(--acc)"></i>Current prediction</span><span><i style="background:#5b6b7a"></i>Seed times only</span><span><i style="background:var(--go);height:8px;width:8px;border-radius:50%"></i>Buzzer taps</span><span><i style="background:var(--warn)"></i>Followed swimmers' races</span></div>
   <div class="sub" style="margin-top:6px">Dots above the gray line: the meet is running slower than the seed times. Below: faster.</div>
 </div>
-<p class="note">Version 11 · Predictions only change when you tap the buzzer button. Heat − / + and the pickers just preview when a heat should start. Each tap is kept, and the pace is learned from all taps that day (newer taps count more). Estimates use the slowest seed in each heat + 25 s between heats (+15 s backstroke) + the 5 min breaks. NT heats use the slowest seed in the event. Sunday heats are projected from the psych sheet (marked est). Notifications fire while Chrome is still running; leave the tab open or add it to your home screen.</p>
+<p class="note">Version 12 · Predictions only change when you tap the buzzer button. Heat − / + and the pickers just preview when a heat should start. Each tap is kept, and the pace is learned from all taps that day (newer taps count more). Estimates use the slowest seed in each heat + 25 s between heats (+15 s backstroke) + the 5 min breaks. NT heats use the slowest seed in the event. Sunday heats are projected from the psych sheet (marked est). Notifications fire while Chrome is still running; leave the tab open or add it to your home screen.</p>
 <script>
 {
 const VIEW=document.documentElement.dataset.view==='1';
 const API='https://api.github.com/repos/johnwillab/BAC-Meet-Race-Timer/contents/log.json';
 const D={"sat":[{"num":3,"name":"100 IM","heats":[147.7,147.7,147.7,147.7,147.7,137.2,131.8,126.9,120.0,117.0,108.8,100.0],"breakBefore":0,"start":"9:30 AM"},{"num":4,"name":"200 Free","heats":[262.1,262.1,250.4,224.8,206.9,192.0,183.4,167.3,151.3],"breakBefore":0,"start":"9:54 AM"},{"num":5,"name":"10&U 25 Free","heats":[62.2,62.2,56.7,53.8,51.1,48.2,45.8],"breakBefore":300,"start":"10:30 AM"},{"num":6,"name":"100 Breast","heats":[178.9,178.9,178.9,178.9,151.5,143.5,135.5,129.1,120.5,112.3,101.3],"breakBefore":300,"start":"10:41 AM"},{"num":7,"name":"50 Fly","heats":[96.5,96.5,89.7,82.7,79.8,75.1,71.0,67.8,64.6,62.2,59.9,58.2,55.9],"breakBefore":0,"start":"11:05 AM"},{"num":8,"name":"11&O 200 Back","heats":[234.3,234.3,179.1],"breakBefore":0,"start":"11:20 AM"},{"num":9,"name":"50 Free","heats":[100.2,100.2,100.2,100.2,90.7,85.7,77.4,73.2,71.1,68.3,66.2,65.0,63.9,63.0,62.2,60.9,59.5,58.0,56.6,55.6,54.6,53.4,51.9],"breakBefore":0,"start":"11:31 AM"},{"num":10,"name":"11&O 200 Fly","heats":[200.3,184.2],"breakBefore":0,"start":"11:57 AM"},{"num":11,"name":"10&U 25 Fly","heats":[69.7,69.7,69.7,69.7,59.0,51.0],"breakBefore":300,"start":"12:08 PM"},{"num":12,"name":"200 Free Relay","heats":[283.4,198.8,169.7,143.5],"breakBefore":300,"start":"12:19 PM"}],"sun":[{"num":13,"name":"11&O 200 Breast","heats":[280.2,243.3,205.7,182.1],"breakBefore":0,"start":"9:30 AM"},{"num":14,"name":"50 Back","heats":[116.7,116.7,116.7,100.9,94.1,90.5,87.8,85.9,81.9,80.5,77.0,73.7],"breakBefore":0,"start":"9:46 AM"},{"num":15,"name":"100 Free","heats":[173.0,173.0,146.4,139.4,128.9,122.9,117.1,114.3,111.6,106.8,100.9,97.0,93.9,90.7,88.6,84.8,83.1,78.3],"breakBefore":0,"start":"10:03 AM"},{"num":16,"name":"10&U 25 Back","heats":[72.0,72.0,72.0,68.4,65.3],"breakBefore":300,"start":"10:42 AM"},{"num":17,"name":"200 IM","heats":[255.6,255.6,255.6,217.0,191.2],"breakBefore":300,"start":"10:52 AM"},{"num":18,"name":"100 Fly","heats":[144.2,144.2,123.4,105.0,96.6,88.5],"breakBefore":0,"start":"11:10 AM"},{"num":19,"name":"50 Breast","heats":[94.8,94.8,94.8,93.6,83.4,81.7,80.0,78.3,73.5,70.5,65.0,62.6],"breakBefore":0,"start":"11:21 AM"},{"num":20,"name":"100 Back","heats":[196.7,196.7,162.9,153.9,147.1,144.8,134.2,127.0,123.5,111.2,104.2],"breakBefore":0,"start":"11:37 AM"},{"num":21,"name":"10&U 25 Breast","heats":[60.7,60.7,60.7,60.7,58.5],"breakBefore":300,"start":"12:08 PM"},{"num":22,"name":"500 Free","heats":[543.3,503.2,486.2,416.6,372.1],"breakBefore":300,"start":"12:17 PM"}],"races":{"jackson":[{"day":"sat","ev":4,"heat":8,"lane":2},{"day":"sat","ev":7,"heat":10,"lane":3},{"day":"sat","ev":9,"heat":21,"lane":1},{"day":"sat","ev":12,"heat":4,"lane":1,"note":"BAC E, 3rd leg"},{"day":"sun","ev":15,"heat":15,"lane":2},{"day":"sun","ev":18,"heat":4,"lane":6},{"day":"sun","ev":22,"heat":4,"lane":3}],"bennett":[{"day":"sat","ev":4,"heat":3,"lane":1},{"day":"sat","ev":7,"heat":6,"lane":5},{"day":"sat","ev":9,"heat":14,"lane":5},{"day":"sat","ev":12,"heat":3,"lane":6,"note":"BAC J, 2nd leg"},{"day":"sun","ev":15,"heat":6,"lane":5},{"day":"sun","ev":19,"heat":6,"lane":1},{"day":"sun","ev":20,"heat":5,"lane":3}]}};
 const $=id=>document.getElementById(id);
-let st={day:'sat',ev:3,ht:1,log:[],fired:{},nudged:0,touched:0};
+let st={day:'sat',ev:3,ht:1,log:[],pauses:[],fired:{},nudged:0,touched:0};
 try{const s=JSON.parse(localStorage.getItem(VIEW?'raceclock-view':'raceclock'));if(s&&D[s.day]){st.day=s.day;if(s.ev)st.ev=s.ev;if(s.ht)st.ht=s.ht;if(s.fired)st.fired=s.fired;if(s.nudged)st.nudged=s.nudged;if(Array.isArray(s.follow))st.follow=s.follow;if(s.m10)st.m10=1;
+ if(Array.isArray(s.pauses))st.pauses=s.pauses;
  if(Array.isArray(s.log))st.log=s.log;else for(const x of [s.last,s.sync])if(x&&x.t&&!st.log.some(y=>y.t===x.t))st.log.push({day:x.day,ev:x.ev,ht:x.ht,t:x.t});
  st.log.sort((a,b)=>a.t-b.t)}}catch(e){}
 {const td=new Date();if(td.getMonth()===11&&td.getDate()===20&&st.day!=='sun'){st.day='sun';st.ev=13;st.ht=1}}
@@ -99,13 +105,18 @@ const raw=(d,ev,ht)=>R[d][ev][ht-1];
 const taps=d=>st.log.filter(x=>x.day===d);
 function pace(d){let a=0,h=0,n=0;const L=taps(d);
  for(let i=1;i<L.length;i++){const A=raw(d,L[i-1].ev,L[i-1].ht),B=raw(d,L[i].ev,L[i].ht);
-  const heat=B.h-A.h,real=(L[i].t-L[i-1].t)/1000-(B.b-A.b);
+  const heat=B.h-A.h,real=(L[i].t-L[i-1].t-pausedBetween(d,L[i-1].t,L[i].t))/1000-(B.b-A.b);
   if(heat<90||real<=0)continue;const r=real/heat;if(r<0.5||r>2)continue;
   a=a*0.6+real;h=h*0.6+heat;n++}
  return {f:n&&h>=60?Math.min(1.6,Math.max(0.6,a/h)):1,n}}
+// pauses: predictions stop moving while paused and shift later by the paused time
+const pz=d=>st.pauses.filter(p=>p.day===d).sort((a,b)=>a.s-b.s);
+const pausedNow=d=>pz(d).some(p=>!p.e);
+function pausedBetween(d,a,b){let x=0;for(const p of pz(d)){const e=p.e||Date.now();x+=Math.max(0,Math.min(b,e)-Math.max(a,p.s))}return x}
+function shift(d,t0,p0){let p=p0;for(const q of pz(d)){if(q.s>=t0&&q.s<p)p+=(q.e||Date.now())-q.s}return p}
 function predict(d,ev,ht){ // ms timestamp when that heat should start, or null
  const L=taps(d);if(!L.length)return null;const k=L[L.length-1],f=pace(d).f,A=raw(d,k.ev,k.ht),B=raw(d,ev,ht);
- return k.t+((B.h-A.h)*f+(B.b-A.b))*1000}
+ return shift(d,k.t,k.t+((B.h-A.h)*f+(B.b-A.b))*1000)}
 function seedOnly(d,ev,ht){const L=taps(d);if(!L.length)return null;const k=L[0],A=raw(d,k.ev,k.ht),B=raw(d,ev,ht);return k.t+((B.h-A.h)+(B.b-A.b))*1000}
 function liveHeat(d){const now=Date.now();let best=null;for(const e of D[d])e.heats.forEach((_,i)=>{const p=predict(d,e.num,i+1);if(p!==null&&p<=now+500)best=[e.num,i+1]});return best}
 const fmt=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
@@ -142,7 +153,9 @@ function checkAlerts(){if(VIEW||typeof ROSTER==='undefined')return;let any=false
  const L=taps(st.day);
  if(L.length&&any&&Date.now()-L[L.length-1].t>20*60000&&Date.now()-st.nudged>20*60000){st.nudged=Date.now();const m='Tap the buzzer button at the next heat start';showAlert('info',m);notify(m,'resync')}}
 // rendering
-function render(){
+function renderPause(){const on=pausedNow(st.day),b=$('pause');b.classList.toggle('on',on);b.textContent=on?'Resume meet':'Pause meet';
+ const cur=pz(st.day).find(p=>!p.e);$('pbanner').hidden=!on;if(on)$('pbanner').textContent=`Paused since ${fmt(cur.s)} (${mins(Date.now()-cur.s)} min). Countdowns are frozen. Tap Resume when racing restarts, or tap the buzzer at the next heat start.`}
+function render(){renderPause();
  document.querySelectorAll('#days button').forEach(b=>b.classList.toggle('on',b.dataset.d===st.day));
  if(Date.now()-st.touched>120000)jumpNow();
  const L=taps(st.day),pc=pace(st.day);
@@ -178,7 +191,7 @@ function chart(){
  svg.innerHTML=g}
 // sharing with the parents page through the repo's data branch
 let feedMsg='',etag='';
-function pack(){return JSON.stringify({v:1,log:st.log.map(x=>[x.day==='sat'?'s':'u',x.ev,x.ht,x.t])})}
+function pack(){return JSON.stringify({v:1,log:st.log.map(x=>[x.day==='sat'?'s':'u',x.ev,x.ht,x.t]),pauses:st.pauses.map(p=>[p.day==='sat'?'s':'u',p.s,p.e||0])})}
 function tok(){try{return localStorage.getItem('ghtoken')||''}catch(e){return ''}}
 const b64=t=>btoa(unescape(encodeURIComponent(t)));
 async function publish(){if(VIEW)return;const T=tok();
@@ -249,7 +262,8 @@ $('ev').onchange=e=>{st.ev=+e.target.value;st.ht=1;st.touched=Date.now();fillHt(
 $('ht').onchange=e=>{st.ht=+e.target.value;st.touched=Date.now();render()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('cur').onclick=()=>{st.touched=0;jumpNow();render()};
-$('sync').onclick=()=>{st.log.push({day:st.day,ev:st.ev,ht:st.ht,t:Date.now()});st.touched=0;st.nudged=Date.now();$('alert').hidden=true;askPerm();render();publish()};
+$('pause').onclick=()=>{const cur=st.pauses.find(p=>p.day===st.day&&!p.e);if(cur)cur.e=Date.now();else st.pauses.push({day:st.day,s:Date.now(),e:0});render();publish()};
+$('sync').onclick=()=>{for(const p of st.pauses)if(p.day===st.day&&!p.e)p.e=Date.now();st.log.push({day:st.day,ev:st.ev,ht:st.ht,t:Date.now()});st.touched=0;st.nudged=Date.now();$('alert').hidden=true;askPerm();render();publish()};
 $('undo').onclick=()=>{const L=taps(st.day);if(!L.length)return;const k=L[L.length-1];st.log=st.log.filter(x=>x!==k);showAlert('info',`Removed the tap for #${k.ev} heat ${k.ht} at ${fmt(k.t)}`);render();publish()};
 $('test').onclick=async()=>{showAlert('info','Testing…');const p=await askPerm();const ok=p==='granted'&&await notify('Test: notifications are working','test');
  showAlert('info',ok?'Test notification sent.':p==='denied'?'Notifications are blocked for this site in Chrome settings.':'Notifications are not available here. Open the page in Chrome.')};

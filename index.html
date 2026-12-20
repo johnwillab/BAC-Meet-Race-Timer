@@ -62,7 +62,6 @@ html:not([data-view="1"]) .viewonly{display:none!important}
    <input id="tokin" type="password" autocomplete="off" placeholder="github_pat_…" style="width:100%;font-size:16px;padding:10px;border-radius:10px;background:#0c131b;color:var(--txt);border:1px solid var(--line)">
    <button id="toksave" class="small" style="margin-top:6px">Save token and share</button></details>
 </div>
-<div class="card ctl"><label>Parents using the app</label><div class="row" style="align-items:baseline;gap:16px"><div><span id="pnow" style="font-size:34px;font-weight:800">–</span> <span class="sub">now</span></div><div><span id="ptot" style="font-size:22px;font-weight:700">–</span> <span class="sub">total</span></div></div></div>
 <div class="card"><label>Jackson · next race</label><div id="jbig"></div><div id="jsub" class="sub"></div></div>
 <div class="card"><label>Bennett · next race</label><div id="bbig" style="font-size:28px;font-weight:800;margin:4px 0"></div><div id="bsub" class="sub"></div></div>
 <div class="card"><label>Meet timing</label>
@@ -200,11 +199,6 @@ async function pull(){try{const h={Accept:'application/vnd.github.raw+json'};if(
   const o=JSON.parse(await r.text());
   if(o&&Array.isArray(o.log)){st.log=o.log.map(a=>({day:a[0]==='s'?'sat':'sun',ev:a[1],ht:a[2],t:a[3]}));feedMsg=o.log.length?`Live · checked ${fmt(Date.now())}`:'Waiting for the first buzzer tap';render()}}
  catch(e){feedMsg=`Could not reach live updates (${e.message}); showing last known times`;$('feed').textContent=feedMsg}}
-// parents count (follow page pings an anonymous counter)
-const CNT='https://abacus.jasoncameron.dev',NS='bac-invite-b37c8d';
-async function cget(k){try{const r=await fetch(`${CNT}/get/${NS}/${k}`,{cache:'no-store'});if(r.status===404)return 0;if(!r.ok)return null;return (await r.json()).value}catch(e){return null}}
-async function counts(){if(VIEW)return;const b=Math.floor(Date.now()/300000);const [t,a,p]=await Promise.all([cget('parents'),cget('a-'+b),cget('a-'+(b-1))]);
- if(t!==null)$('ptot').textContent=t;if(a!==null||p!==null)$('pnow').textContent=Math.max(a||0,p||0)}
 // controls
 $('share').onclick=()=>publish();
 $('toksave').onclick=()=>{const v=$('tokin').value.trim();if(!v)return;try{localStorage.setItem('ghtoken',v)}catch(e){}$('tokin').value='';publish()};
@@ -220,6 +214,6 @@ $('test').onclick=async()=>{showAlert('info','Testing…');const p=await askPerm
 window.addEventListener('resize',chart);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 if(VIEW){const td=new Date();if(td.getMonth()===11&&td.getDate()===20)st.day='sun';else if(td.getMonth()===11&&td.getDate()===19)st.day='sat'}
 fillEv();render();setInterval(render,15000);
-if(VIEW){pull();setInterval(pull,60000)}else{counts();setInterval(counts,60000);if(st.log.length)publish();setInterval(()=>{if(st.log.length)publish()},10*60000)}
+if(VIEW){pull();setInterval(pull,60000)}else{if(st.log.length)publish();setInterval(()=>{if(st.log.length)publish()},10*60000)}
 }
 </script></body></html>

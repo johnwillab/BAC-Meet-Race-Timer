@@ -72,6 +72,7 @@ const ROSTER=[["Van Dyke, Spence W",17,"M","BY-MT",13,4,3,"2:30.64"],["Paterson,
 const PROJECTED=true;
 const POOL={lat:45.7956,lng:-108.5236,r:1200};
 const DAY0=new Date(2026,11,20,9,30).getTime(); // scheduled session start
+const CNT='https://abacus.jasoncameron.dev';const NS='bac-invite-b37c8d';
 const API='https://api.github.com/repos/johnwillab/BAC-Meet-Race-Timer/contents/log.json';
 const $=id=>document.getElementById(id);
 const ev=n=>SUN.find(e=>e.num==n);
@@ -158,7 +159,11 @@ function checkAlerts(){if(!st.notify)return;for(const k of st.follow)for(const r
   const m=`${pretty(r[0])}: #${r[4]} ${ev(r[4]).name} in about ${mins(s.ms)} min · heat ${r[5]}, lane ${r[6]}`;showAlert(m);notify(m,'race'+r[4])}}}
 // location gate
 function dist(a,b,c,d){const R=6371e3,t=x=>x*Math.PI/180,dl=t(c-a),dn=t(d-b);const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-function openApp(){$('gate').hidden=true;$('app').hidden=false;render();pull();if(!window.__t){window.__t=1;setInterval(pull,60000);setInterval(render,15000)}}
+// anonymous usage count: one hit per phone ever, plus one per phone per 5-minute window
+function ping(){try{if(document.hidden)return;
+ if(!st.counted){fetch(`${CNT}/hit/${NS}/parents`).then(r=>{if(r.ok){st.counted=1;save()}}).catch(()=>{})}
+ const b=Math.floor(Date.now()/300000);if(st.lastBucket!==b){fetch(`${CNT}/hit/${NS}/a-${b}`).then(r=>{if(r.ok){st.lastBucket=b;save()}}).catch(()=>{})}}catch(e){}}
+function openApp(){ping();if(!window.__p){window.__p=1;setInterval(ping,60000)}$('gate').hidden=true;$('app').hidden=false;render();pull();if(!window.__t){window.__t=1;setInterval(pull,60000);setInterval(render,15000)}}
 $('check').onclick=()=>{const m=$('gmsg');if(!navigator.geolocation){m.textContent='This browser can\'t share location.';return}
  m.textContent='Checking location…';
  navigator.geolocation.getCurrentPosition(p=>{const d=dist(p.coords.latitude,p.coords.longitude,POOL.lat,POOL.lng)-Math.min(p.coords.accuracy||0,1000);

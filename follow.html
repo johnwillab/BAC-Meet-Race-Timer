@@ -22,7 +22,10 @@ button{font:inherit}
 .res{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
 .res:first-child{border-top:0}
 .sw{border-top:1px solid var(--line);padding:12px 0}.sw:first-child{border-top:0;padding-top:0}
-.swh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.swh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grip{font-size:26px;color:var(--dim);padding:4px 10px 4px 0;touch-action:none;cursor:grab;user-select:none}
+.sw.dragging{background:#22384c;border-radius:10px;position:relative;z-index:2;box-shadow:0 6px 18px #0008}
+.sw.collapsed table,.sw.collapsed .trow{display:none}
 .swn{font-size:18px;font-weight:800}
 .nx{margin:6px 0 8px;font-size:15px}.nx b{color:var(--go)}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -54,7 +57,7 @@ svg text{fill:var(--dim);font-size:11px}
   <div class="row"><button id="nbtn" class="ghost">Notify me 10 min before</button><button id="ntest" class="ghost">Test</button></div>
   <p id="nmsg" class="sub" style="margin-bottom:0">Alerts work while this page stays open in Chrome. Add it to your home screen for best results.</p></div>
 <div class="card"><span class="lbl">Meet timing</span><svg id="chart" width="100%" height="240"></svg>
-  <div class="sub">Blue: predicted heat start times. Green dots: heat starts marked at the pool. Yellow lines: your swimmers' races.</div></div>
+  <div class="sub">Blue: predicted heat start times. Green dots: heat starts marked at the pool. Colored lines: your swimmers' races, labeled with initials.</div></div>
 <p class="note" id="foot"></p>
 </div>
 
@@ -88,6 +91,7 @@ const pretty=n=>{const [l,f]=n.split(', ');return (f||'')+' '+l};
 function raceState(r){const p=predict(r[4],r[5]);const dur=R[r[4]][r[5]-1].dur*pace()*1000,now=Date.now();
  if(now>p+dur)return {done:true,p};if(now>=p)return {inWater:true,p};return {ms:p-now,p}}
 const key=r=>r[0]+'|'+r[3];
+const COLORS=['#f5b941','#c49bff','#ff8a7a','#7ee0c3','#f08fd0','#9fc5ff'];let dragging=false;
 function secs(t){t=String(t||'').trim().replace(/[^\d:.]/g,'');if(!t)return null;let m=0,x=t;
  if(t.includes(':')){const p=t.split(':');m=+p[0];x=p[1]}else{const p=t.split('.');if(p.length===3){m=+p[0];x=p[1]+'.'+p[2]}}
  const v=m*60+parseFloat(x);return isFinite(v)&&v>0?v:null}
@@ -98,7 +102,7 @@ function dropHtml(r){const id=key(r)+'#'+r[4],fin=secs(st.times[id]);if(!fin)ret
  return d>0?`<span style="color:var(--go)">Dropped ${d.toFixed(2)} s (${pct}% faster)</span>`:d<0?`<span style="color:#ff8a7a">Added ${(-d).toFixed(2)} s (${pct}% slower)</span>`:'<span>Same as seed</span>'}
 function entriesFor(k){return ROSTER.filter(r=>key(r)===k).sort((a,b)=>a[4]-b[4])}
 // rendering
-function renderMine(){const box=$('mine');if(box.contains(document.activeElement)&&document.activeElement.classList.contains('tin'))return;
+function renderMine(){if(dragging)return;const box=$('mine');if(box.contains(document.activeElement)&&document.activeElement.classList.contains('tin'))return;
  if(!st.follow.length){box.innerHTML='<p class="sub" style="margin:0">Search below and tap Follow to add your swimmers.</p>';return}
  box.innerHTML=st.follow.map(k=>{const E=entriesFor(k);if(!E.length)return '';const r0=E[0];
   let nxt=null,rows='';for(const r of E){const s=raceState(r);let cls='',right;
@@ -107,7 +111,7 @@ function renderMine(){const box=$('mine');if(box.contains(document.activeElement
    rows+=`<tr class="${cls}"><td>#${r[4]} ${esc(ev(r[4]).name)}${PROJECTED?'<span class="tag">est</span>':''}<br><span class="sub">Heat ${r[5]} · Lane ${r[6]}</span><div class="seed">Seed <b>${r[7]==='NT'?'No time':esc(r[7])}</b></div></td><td class="r">${right}</td></tr>
    <tr class="tr"><td colspan="2"><div class="trow"><input class="tin" inputmode="decimal" placeholder="Their time, e.g. 1:01.95" data-time="${esc(id)}" value="${esc(st.times[id]||'')}"><span class="drop" data-drop="${esc(id)}">${dropHtml(r)}</span></div></td></tr>`}
   const nx=!nxt?'All done for today':nxt[1].inWater?`<b>In the water now</b> · #${nxt[0][4]} heat ${nxt[0][5]}`:`Next: <b>${mins(nxt[1].ms)} min</b> · #${nxt[0][4]} ${esc(ev(nxt[0][4]).name)} · about ${fmt(nxt[1].p)}`;
-  return `<div class="sw"><div class="swh"><span class="swn">${esc(pretty(r0[0]))}</span><button class="ghost" data-unf="${esc(k)}">Unfollow</button></div>
+  return `<div class="sw"><div class="swh"><span class="grip" data-grip="${st.follow.indexOf(k)}" aria-label="Drag to reorder">≡</span><span class="swn" style="flex:1;color:${COLORS[st.follow.indexOf(k)%COLORS.length]}">${esc(pretty(r0[0]))}</span><button class="ghost" data-unf="${esc(k)}">Unfollow</button></div>
    <div class="sub">${r0[1]} · ${esc(r0[3])}</div><div class="nx">${nx}</div><table>${rows}</table></div>`}).join('')}
 function renderResults(){const q=$('q').value.trim().toLowerCase();const box=$('results');
  if(q.length<2){box.innerHTML='';return}
@@ -126,7 +130,7 @@ function chart(){const svg=$('chart'),W=svg.clientWidth||340,H=240,pl=52,pr=8,pt
  const ys=[...pts,...tp].map(p=>p[1]),y0=Math.min(...ys),y1=Math.max(...ys),xm=pts[pts.length-1][0]||1;
  const X=x=>pl+(W-pl-pr)*x/xm,Y=t=>H-pb-(H-pt-pb)*(t-y0)/((y1-y0)||1);let g='';
  for(let t=Math.ceil(y0/9e5)*9e5;t<=y1;t+=9e5)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#223040"/><text x="${pl-4}" y="${Y(t)+4}" text-anchor="end">${fmt(t)}</text>`;
- for(const k of st.follow)for(const r of entriesFor(k)){const x=X((R[r[4]][r[5]-1].h+R[r[4]][r[5]-1].b)/60);g+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="var(--warn)" opacity=".8"/><text x="${x}" y="${H-6}" text-anchor="middle" style="fill:var(--warn)">#${r[4]}</text>`}
+ st.follow.forEach((k,i)=>{const c=COLORS[i%COLORS.length];const ini=pretty(k.split('|')[0]).trim().split(' ').map(w=>w[0]).join('');for(const r of entriesFor(k)){const x=X((R[r[4]][r[5]-1].h+R[r[4]][r[5]-1].b)/60);g+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="${c}" opacity=".85"/><text x="${x}" y="${i%2?pt+10:H-6}" text-anchor="middle" style="fill:${c}">${ini}</text>`}});
  const now=Date.now();if(now>=y0&&now<=y1)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(now)}" y2="${Y(now)}" stroke="#e8eef4" stroke-dasharray="2 4" opacity=".6"/><text x="${W-pr}" y="${Y(now)-4}" text-anchor="end" style="fill:#e8eef4">now</text>`;
  g+=`<polyline fill="none" stroke="var(--acc)" stroke-width="2" points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;
  for(const p of tp)g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="var(--go)" stroke="#0f1720" stroke-width="1.5"/>`;
@@ -149,6 +153,17 @@ function checkAlerts(){if(!st.notify)return;for(const k of st.follow)for(const r
  if(s.ms!==undefined&&s.ms<=10.5*60000){const id=k+'#'+r[4];if(st.fired[id])continue;st.fired[id]=1;
   const m=`${pretty(r[0])}: #${r[4]} ${ev(r[4]).name} in about ${mins(s.ms)} min · heat ${r[5]}, lane ${r[6]}`;showAlert(m);notify(m,'race'+r[4])}}}
 function openApp(){render();pull();if(!window.__t){window.__t=1;setInterval(pull,60000);setInterval(render,15000)}}
+// drag to reorder
+(()=>{let from=-1,y0=0,blocks=[];
+ document.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip]');if(!g)return;e.preventDefault();from=+g.dataset.grip;dragging=true;
+  blocks=[...$('mine').querySelectorAll('.sw')];blocks.forEach(b=>b.classList.add('collapsed'));blocks[from].classList.add('dragging');
+  const r=blocks[from].getBoundingClientRect();window.scrollBy(0,0);y0=e.clientY;g.setPointerCapture&&g.setPointerCapture(e.pointerId)});
+ document.addEventListener('pointermove',e=>{if(!dragging)return;e.preventDefault();blocks[from].style.transform=`translateY(${e.clientY-y0}px)`},{passive:false});
+ const end=e=>{if(!dragging)return;const y=e.clientY;let to=0;
+  blocks.forEach((b,i)=>{if(i===from)return;const r=b.getBoundingClientRect();if(y>r.top+r.height/2)to=i<from?i+1:i});
+  blocks[from].style.transform='';dragging=false;
+  if(from>=0&&to!==from){const k=st.follow.splice(from,1)[0];st.follow.splice(to,0,k)}from=-1;render()};
+ document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
 // controls
 document.addEventListener('click',e=>{const f=e.target.closest('[data-fol]'),u=e.target.closest('[data-unf]');
  if(f){const k=f.dataset.fol;st.follow=st.follow.includes(k)?st.follow.filter(x=>x!==k):[...st.follow,k];renderResults();render()}

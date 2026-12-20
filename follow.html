@@ -31,6 +31,12 @@ td{padding:6px 3px;border-top:1px solid #223040}td.r{text-align:right;white-spac
 .tag{font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:0 4px;margin-left:4px}
 .alert{border-radius:14px;padding:14px;margin-bottom:12px;font-weight:700;background:var(--warn);color:#1d1400}
 .alert button{margin-top:8px;padding:8px 14px;border-radius:8px;border:0;font-weight:700}
+td .seed{font-size:14px;color:var(--txt);margin-top:2px;text-decoration:none}.seed b{font-weight:800}
+.done td .seed{color:#8fa2b4}
+tr.tr td{border-top:0;padding-top:0;text-decoration:none!important}
+.trow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tin{width:11em;font-size:16px;padding:8px 10px;border-radius:8px;background:#0c131b;color:var(--txt);border:1px solid var(--line)}
+.drop{font-size:14px;font-weight:700}
 svg text{fill:var(--dim);font-size:11px}
 .note{font-size:12px;color:var(--dim)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -69,8 +75,9 @@ const DAY0=new Date(2026,11,20,9,30).getTime(); // scheduled session start
 const API='https://api.github.com/repos/johnwillab/BAC-Meet-Race-Timer/contents/log.json';
 const $=id=>document.getElementById(id);
 const ev=n=>SUN.find(e=>e.num==n);
-let st={follow:[],notify:false,fired:{},atPool:0};
+let st={follow:[],notify:false,fired:{},atPool:0,times:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('bac-live'))||{})}catch(e){}
+if(!st.times)st.times={};
 const save=()=>{try{localStorage.setItem('bac-live',JSON.stringify(st))}catch(e){}};
 let taps=[],etag='',feedMsg='Checking for updates…';
 // timing model: raw seed offsets per heat (heat seconds + break seconds)
@@ -89,14 +96,24 @@ const pretty=n=>{const [l,f]=n.split(', ');return (f||'')+' '+l};
 function raceState(r){const p=predict(r[4],r[5]);const dur=R[r[4]][r[5]-1].dur*pace()*1000,now=Date.now();
  if(now>p+dur)return {done:true,p};if(now>=p)return {inWater:true,p};return {ms:p-now,p}}
 const key=r=>r[0]+'|'+r[3];
+function secs(t){t=String(t||'').trim().replace(/[^\d:.]/g,'');if(!t)return null;let m=0,x=t;
+ if(t.includes(':')){const p=t.split(':');m=+p[0];x=p[1]}else{const p=t.split('.');if(p.length===3){m=+p[0];x=p[1]+'.'+p[2]}}
+ const v=m*60+parseFloat(x);return isFinite(v)&&v>0?v:null}
+const show=v=>{const m=Math.floor(v/60),x=(v-m*60).toFixed(2);return m?m+':'+x.padStart(5,'0'):x};
+function dropHtml(r){const id=key(r)+'#'+r[4],fin=secs(st.times[id]);if(!fin)return '';const sd=secs(r[7]);
+ if(!sd)return `<span style="color:var(--go)">${show(fin)} · first official time</span>`;
+ const d=sd-fin,pct=Math.abs(d/sd*100).toFixed(1);
+ return d>0?`<span style="color:var(--go)">Dropped ${d.toFixed(2)} s (${pct}% faster)</span>`:d<0?`<span style="color:#ff8a7a">Added ${(-d).toFixed(2)} s (${pct}% slower)</span>`:'<span>Same as seed</span>'}
 function entriesFor(k){return ROSTER.filter(r=>key(r)===k).sort((a,b)=>a[4]-b[4])}
 // rendering
-function renderMine(){const box=$('mine');
+function renderMine(){const box=$('mine');if(box.contains(document.activeElement)&&document.activeElement.classList.contains('tin'))return;
  if(!st.follow.length){box.innerHTML='<p class="sub" style="margin:0">Search below and tap Follow to add your swimmers.</p>';return}
  box.innerHTML=st.follow.map(k=>{const E=entriesFor(k);if(!E.length)return '';const r0=E[0];
   let nxt=null,rows='';for(const r of E){const s=raceState(r);let cls='',right;
    if(s.done){cls='done';right='done'}else{right=s.inWater?'NOW':`${mins(s.ms)} min · ${fmt(s.p)}`;if(!nxt){nxt=[r,s];cls='next'}}
-   rows+=`<tr class="${cls}"><td>#${r[4]} ${esc(ev(r[4]).name)}${PROJECTED?'<span class="tag">est</span>':''}<br><span class="sub">Heat ${r[5]} · Lane ${r[6]} · Seed ${esc(r[7])}</span></td><td class="r">${right}</td></tr>`}
+   const id=key(r)+'#'+r[4];
+   rows+=`<tr class="${cls}"><td>#${r[4]} ${esc(ev(r[4]).name)}${PROJECTED?'<span class="tag">est</span>':''}<br><span class="sub">Heat ${r[5]} · Lane ${r[6]}</span><div class="seed">Seed <b>${r[7]==='NT'?'No time':esc(r[7])}</b></div></td><td class="r">${right}</td></tr>
+   <tr class="tr"><td colspan="2"><div class="trow"><input class="tin" inputmode="decimal" placeholder="Their time, e.g. 1:01.95" data-time="${esc(id)}" value="${esc(st.times[id]||'')}"><span class="drop" data-drop="${esc(id)}">${dropHtml(r)}</span></div></td></tr>`}
   const nx=!nxt?'All done for today':nxt[1].inWater?`<b>In the water now</b> · #${nxt[0][4]} heat ${nxt[0][5]}`:`Next: <b>${mins(nxt[1].ms)} min</b> · #${nxt[0][4]} ${esc(ev(nxt[0][4]).name)} · about ${fmt(nxt[1].p)}`;
   return `<div class="sw"><div class="swh"><span class="swn">${esc(pretty(r0[0]))}</span><button class="ghost" data-unf="${esc(k)}">Unfollow</button></div>
    <div class="sub">${r0[1]} · ${esc(r0[3])}</div><div class="nx">${nx}</div><table>${rows}</table></div>`}).join('')}
@@ -153,6 +170,9 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-fol]'),u=e
  if(f){const k=f.dataset.fol;st.follow=st.follow.includes(k)?st.follow.filter(x=>x!==k):[...st.follow,k];renderResults();render()}
  if(u){st.follow=st.follow.filter(x=>x!==u.dataset.unf);renderResults();render()}});
 $('q').addEventListener('input',renderResults);
+document.addEventListener('input',e=>{const i=e.target.closest('[data-time]');if(!i)return;const id=i.dataset.time;st.times[id]=i.value;save();
+ const [k,evn]=id.split('#');const r=ROSTER.find(x=>key(x)===k&&x[4]==+evn);const out=[...document.querySelectorAll('[data-drop]')].find(x=>x.dataset.drop===id);if(r&&out)out.innerHTML=dropHtml(r)});
+document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('tin'))setTimeout(renderMine,0)});
 $('nbtn').onclick=async()=>{if(st.notify){st.notify=false;render();return}
  try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}
  st.notify=true;$('nmsg').textContent=window.Notification&&Notification.permission==='granted'?'Alerts on. You\'ll get a notification about 10 minutes before each followed race while this page is open.':'Phone notifications are blocked, so alerts will only show on this page.';render()};
